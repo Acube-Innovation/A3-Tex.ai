@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="robots" content="noindex">
+	<title>{{ _("Sign in") }} · {{ app_name }}</title>
+	<link rel="stylesheet" href="/assets/a3_tex/css/a3_tex.css?v={{ asset_v }}">
+</head>
+<body class="gate-body">
+
+<main class="gate">
+	<div class="gate-card">
+		<a class="gate-brand" href="/tex">{% include "a3_tex/www/tex/_mark.html" %}</a>
+
+		<h1>{{ _("Sign in to the shop") }}</h1>
+		<p class="gate-sub">{{ company }}</p>
+
+		{% if error %}
+		<div class="gate-error" role="alert">{{ error }}</div>
+		{% endif %}
+
+		{% if other_session %}
+		<div class="gate-note">
+			{{ _("You are signed in as") }} <strong>{{ other_session }}</strong>,
+			{{ _("who does not work in this shop.") }}
+			<a href="/tex/logout?to=/tex/login">{{ _("Sign out first") }}</a>.
+		</div>
+		{% endif %}
+
+		{#- No JavaScript on purpose: the counter's browser is whatever it is. -#}
+		<form method="post" action="/tex/login" class="gate-form">
+			<label for="usr">{{ _("Email") }}</label>
+			<input type="email" id="usr" name="usr" value="{{ username }}"
+			       autocomplete="username" autocapitalize="off" autocorrect="off"
+			       required autofocus>
+
+			<label for="pwd">{{ _("Password") }}</label>
+			<input type="password" id="pwd" name="pwd" autocomplete="current-password" required>
+
+			<button type="submit" class="btn btn-primary btn-block">{{ _("Sign in") }}</button>
+		</form>
+
+		<p class="gate-foot">
+			{{ _("Trouble signing in? Ask your shop manager.") }}
+		</p>
+	</div>
+</main>
+
+</body>
+</html>

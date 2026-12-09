@@ -1,0 +1,103 @@
+{
+ "actions": [],
+ "creation": "2026-09-09 09:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "chart_name",
+  "applies_to",
+  "is_active",
+  "col_break_1",
+  "attribute",
+  "description",
+  "rows_section",
+  "rows"
+ ],
+ "fields": [
+  {
+   "fieldname": "chart_name",
+   "fieldtype": "Data",
+   "label": "Chart",
+   "reqd": 1,
+   "unique": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "applies_to",
+   "fieldtype": "Select",
+   "label": "Applies To",
+   "options": "\nMenswear\nWomenswear\nKidswear\nUnisex\nFootwear",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "is_active",
+   "fieldtype": "Check",
+   "label": "Active",
+   "default": "1"
+  },
+  {
+   "fieldname": "col_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "attribute",
+   "fieldtype": "Link",
+   "label": "Size Attribute",
+   "options": "Item Attribute",
+   "description": "The Item Attribute this chart fills. Leave blank for the default, Tex Size."
+  },
+  {
+   "fieldname": "description",
+   "fieldtype": "Small Text",
+   "label": "Notes"
+  },
+  {
+   "fieldname": "rows_section",
+   "fieldtype": "Section Break",
+   "label": "Sizes",
+   "description": "In the order a shop reads them \u2014 S before M before L, which sorting alphabetically will not give you."
+  },
+  {
+   "fieldname": "rows",
+   "fieldtype": "Table",
+   "label": "Sizes",
+   "options": "Tex Size Chart Row",
+   "reqd": 1
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2026-09-09 09:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "A3 Tex Catalogue",
+ "name": "Tex Size Chart",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1
+  },
+  {
+   "role": "A3 Tex Admin",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1
+  },
+  {
+   "role": "Tex Branch Manager",
+   "read": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1,
+ "autoname": "field:chart_name",
+ "allow_rename": 1,
+ "title_field": "chart_name"
+}

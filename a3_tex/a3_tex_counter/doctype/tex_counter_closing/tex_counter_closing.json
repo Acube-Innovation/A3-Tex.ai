@@ -1,0 +1,387 @@
+{
+ "actions": [],
+ "creation": "2026-09-09 09:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "naming_series",
+  "pos_opening_entry",
+  "pos_profile",
+  "counter_code",
+  "branch",
+  "col_break_1",
+  "company",
+  "cashier",
+  "cashier_employee",
+  "status",
+  "period_section",
+  "period_start_date",
+  "period_end_date",
+  "col_break_2",
+  "posting_date",
+  "posting_time",
+  "takings_section",
+  "bill_count",
+  "return_count",
+  "total_qty",
+  "col_break_3",
+  "gross_total",
+  "return_total",
+  "net_total",
+  "tax_total",
+  "reconciliation_section",
+  "payment_reconciliation",
+  "cash_section",
+  "expected_cash",
+  "counted_cash",
+  "col_break_4",
+  "cash_variance",
+  "variance_approved_by",
+  "denominations_section",
+  "denominations",
+  "closing_section",
+  "is_force_closed",
+  "forced_by",
+  "force_reason",
+  "col_break_5",
+  "variance_journal_entry",
+  "remarks",
+  "amended_from"
+ ],
+ "fields": [
+  {
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "label": "Series",
+   "options": "TEX-CLO-.YYYY.-",
+   "default": "TEX-CLO-.YYYY.-",
+   "reqd": 1,
+   "print_hide": 1,
+   "no_copy": 1,
+   "set_only_once": 1
+  },
+  {
+   "fieldname": "pos_opening_entry",
+   "fieldtype": "Link",
+   "label": "Counter Session",
+   "options": "POS Opening Entry",
+   "reqd": 1,
+   "in_list_view": 1,
+   "description": "The till being closed. Everything below is recomputed from it."
+  },
+  {
+   "fieldname": "pos_profile",
+   "fieldtype": "Link",
+   "label": "Counter",
+   "options": "POS Profile",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "counter_code",
+   "fieldtype": "Data",
+   "label": "Code",
+   "read_only": 1
+  },
+  {
+   "fieldname": "branch",
+   "fieldtype": "Link",
+   "label": "Shop",
+   "options": "Branch",
+   "read_only": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "col_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cashier",
+   "fieldtype": "Link",
+   "label": "Cashier",
+   "options": "User",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "cashier_employee",
+   "fieldtype": "Link",
+   "label": "Employee",
+   "options": "Employee",
+   "read_only": 1
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Draft\nSubmitted\nCancelled",
+   "default": "Draft",
+   "read_only": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "period_section",
+   "fieldtype": "Section Break",
+   "label": "Shift"
+  },
+  {
+   "fieldname": "period_start_date",
+   "fieldtype": "Datetime",
+   "label": "Opened",
+   "read_only": 1
+  },
+  {
+   "fieldname": "period_end_date",
+   "fieldtype": "Datetime",
+   "label": "Closed",
+   "read_only": 1
+  },
+  {
+   "fieldname": "col_break_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "posting_date",
+   "fieldtype": "Date",
+   "label": "Posting Date",
+   "read_only": 1
+  },
+  {
+   "fieldname": "posting_time",
+   "fieldtype": "Time",
+   "label": "Posting Time",
+   "read_only": 1
+  },
+  {
+   "fieldname": "takings_section",
+   "fieldtype": "Section Break",
+   "label": "What the shift did"
+  },
+  {
+   "fieldname": "bill_count",
+   "fieldtype": "Int",
+   "label": "Bills",
+   "read_only": 1
+  },
+  {
+   "fieldname": "return_count",
+   "fieldtype": "Int",
+   "label": "Returns",
+   "read_only": 1
+  },
+  {
+   "fieldname": "total_qty",
+   "fieldtype": "Float",
+   "label": "Pieces",
+   "read_only": 1
+  },
+  {
+   "fieldname": "col_break_3",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "gross_total",
+   "fieldtype": "Currency",
+   "label": "Sold",
+   "read_only": 1
+  },
+  {
+   "fieldname": "return_total",
+   "fieldtype": "Currency",
+   "label": "Came Back",
+   "read_only": 1
+  },
+  {
+   "fieldname": "net_total",
+   "fieldtype": "Currency",
+   "label": "Net",
+   "read_only": 1
+  },
+  {
+   "fieldname": "tax_total",
+   "fieldtype": "Currency",
+   "label": "GST",
+   "read_only": 1
+  },
+  {
+   "fieldname": "reconciliation_section",
+   "fieldtype": "Section Break",
+   "label": "Counting the drawer",
+   "description": "Every 'should be' is recomputed from the ledger on save. Only the counted figures come from the counter."
+  },
+  {
+   "fieldname": "payment_reconciliation",
+   "fieldtype": "Table",
+   "label": "By Payment Mode",
+   "options": "Tex Counter Closing Detail"
+  },
+  {
+   "fieldname": "cash_section",
+   "fieldtype": "Section Break",
+   "label": "Cash"
+  },
+  {
+   "fieldname": "expected_cash",
+   "fieldtype": "Currency",
+   "label": "Should Be",
+   "read_only": 1
+  },
+  {
+   "fieldname": "counted_cash",
+   "fieldtype": "Currency",
+   "label": "Counted"
+  },
+  {
+   "fieldname": "col_break_4",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "cash_variance",
+   "fieldtype": "Currency",
+   "label": "Over / Short",
+   "read_only": 1,
+   "description": "Negative means the till is short."
+  },
+  {
+   "fieldname": "variance_approved_by",
+   "fieldtype": "Link",
+   "label": "Approved By",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "denominations_section",
+   "fieldtype": "Section Break",
+   "label": "Note count",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "denominations",
+   "fieldtype": "Table",
+   "label": "Notes and Coins",
+   "options": "Tex Cash Denomination"
+  },
+  {
+   "fieldname": "closing_section",
+   "fieldtype": "Section Break",
+   "label": "Closing"
+  },
+  {
+   "fieldname": "is_force_closed",
+   "fieldtype": "Check",
+   "label": "Forced Closed",
+   "read_only": 1
+  },
+  {
+   "fieldname": "forced_by",
+   "fieldtype": "Link",
+   "label": "Forced By",
+   "options": "User",
+   "read_only": 1,
+   "depends_on": "eval:doc.is_force_closed"
+  },
+  {
+   "fieldname": "force_reason",
+   "fieldtype": "Small Text",
+   "label": "Why",
+   "depends_on": "eval:doc.is_force_closed"
+  },
+  {
+   "fieldname": "col_break_5",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "variance_journal_entry",
+   "fieldtype": "Link",
+   "label": "Short / Over Posted As",
+   "options": "Journal Entry",
+   "read_only": 1
+  },
+  {
+   "fieldname": "remarks",
+   "fieldtype": "Small Text",
+   "label": "Remarks"
+  },
+  {
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "label": "Amended From",
+   "options": "Tex Counter Closing",
+   "read_only": 1,
+   "print_hide": 1,
+   "no_copy": 1
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2026-09-09 09:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "A3 Tex Counter",
+ "name": "Tex Counter Closing",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "submit": 1,
+   "cancel": 1,
+   "amend": 1
+  },
+  {
+   "role": "A3 Tex Admin",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "submit": 1,
+   "cancel": 1,
+   "amend": 1
+  },
+  {
+   "role": "Tex Accounts",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "submit": 1,
+   "cancel": 1,
+   "amend": 1
+  },
+  {
+   "role": "Tex Branch Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "submit": 1,
+   "cancel": 1,
+   "amend": 1
+  },
+  {
+   "role": "Tex Cashier",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "submit": 1,
+   "cancel": 1,
+   "amend": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1,
+ "autoname": "naming_series:",
+ "is_submittable": 1,
+ "title_field": "pos_profile"
+}

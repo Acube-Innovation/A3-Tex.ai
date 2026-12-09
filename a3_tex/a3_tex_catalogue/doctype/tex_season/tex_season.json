@@ -1,0 +1,106 @@
+{
+ "actions": [],
+ "creation": "2026-09-09 09:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "season_name",
+  "from_date",
+  "to_date",
+  "col_break_1",
+  "is_active",
+  "description"
+ ],
+ "fields": [
+  {
+   "fieldname": "season_name",
+   "fieldtype": "Data",
+   "label": "Season",
+   "reqd": 1,
+   "unique": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "from_date",
+   "fieldtype": "Date",
+   "label": "From",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "to_date",
+   "fieldtype": "Date",
+   "label": "To",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "col_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "is_active",
+   "fieldtype": "Check",
+   "label": "Active",
+   "default": "1"
+  },
+  {
+   "fieldname": "description",
+   "fieldtype": "Small Text",
+   "label": "Notes"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2026-09-09 09:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "A3 Tex Catalogue",
+ "name": "Tex Season",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1
+  },
+  {
+   "role": "A3 Tex Admin",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1
+  },
+  {
+   "role": "Tex Branch Manager",
+   "read": 1
+  },
+  {
+   "role": "Tex Accounts",
+   "read": 1
+  },
+  {
+   "role": "Tex Cashier",
+   "read": 1
+  },
+  {
+   "role": "Tex Salesperson",
+   "read": 1
+  },
+  {
+   "role": "Tex Purchase Officer",
+   "read": 1
+  },
+  {
+   "role": "Tex Store Keeper",
+   "read": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1,
+ "autoname": "field:season_name",
+ "allow_rename": 1,
+ "title_field": "season_name"
+}

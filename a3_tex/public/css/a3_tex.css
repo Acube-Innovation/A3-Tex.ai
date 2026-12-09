@@ -1,0 +1,1278 @@
+/* A3-Tex.AI — the shop app's design system.
+ *
+ * This app's own kit. Nothing here is shared with a sibling app on the bench:
+ * a token changed for a cloth shop must never move a phone shop's buttons.
+ *
+ * The counter is a touch screen in a bright room, so: large hit targets, high
+ * contrast, and numbers that stay readable at arm's length.
+ */
+
+@font-face {
+	font-family: "Plus Jakarta Sans";
+	src: url("/assets/a3_tex/fonts/PlusJakartaSans-variable.woff2") format("woff2");
+	font-weight: 200 800;
+	font-display: swap;
+}
+
+:root {
+	/* The house mark, read literally: sky blue and orange.
+	 *
+	 * A3 Retail runs the same two colours the other way round — orange acts,
+	 * blue names the brand. Here it is reversed: blue acts, orange answers. Two
+	 * shops on one bench should never be mistaken for each other at a glance.
+	 *
+	 * Why two blues and two oranges. #3ab8eb and #f8a619 are sampled from the
+	 * logo file itself, and they are *fill* colours — white on either fails
+	 * contrast badly (2.4:1 and 2.2:1). So each has a working shade beside it for
+	 * anywhere a word has to sit: --brand carries white text, --accent-ink is
+	 * orange you can actually read on paper. Never set type in --accent.
+	 *
+	 * How the two are divided, everywhere on every page. Blue is *where you are*:
+	 * navigation, links, focus, hover, anything informational. Orange is *what you
+	 * are doing*: the button that commits, anything selected, and the person
+	 * signed in. A cashier should be able to answer "what did I pick?" and "what
+	 * happens if I press that?" by colour alone, without reading a word.
+	 *
+	 * Orange is a fill and never takes a border or an outline on paper — #f8a619
+	 * against white is 2.0:1, a line you cannot see. Selected things get an
+	 * --accent-ink edge instead.
+	 *
+	 * Green is not part of the mark and is not decoration: it means the money is
+	 * right. It stays its own token so a change of brand never recolours a
+	 * balanced till. Amber warns and is pulled towards yellow so it cannot be
+	 * mistaken for the orange in the logo. */
+	--brand: #086a91;          /* primary action — white on this is 6.0:1 */
+	--brand-bright: #3ab8eb;   /* the mark's blue, sampled from the file */
+	--brand-dark: #065574;
+	--brand-soft: #d2eef9;
+
+	--accent: #f8a619;         /* the mark's orange — fills only, never type */
+	--accent-dark: #e49307;    /* the commit button, pressed */
+	--accent-ink: #935f06;     /* orange that reads on paper — 5.4:1 */
+	--accent-soft: #fce8c5;
+
+	--ok: #2bb673;             /* the money is right */
+	--ok-ink: #146c43;
+	--ok-soft: #d5f0e2;
+
+	--warn: #8f5606;
+	--warn-soft: #fbf3c9;
+	--danger: #dc2626;
+	--danger-ink: #991b1b;
+	--danger-soft: #fcd9d9;
+
+	/* Ink and paper. */
+	--ink: #0f172a;
+	--ink-2: #334155;
+	--ink-3: #64748b;
+	--ink-4: #94a3b8;
+	--line: #d7dee8;
+	--line-2: #b6c2d2;
+	--paper: #ffffff;
+	--ground: #eef1f6;
+	--ground-2: #e3e8f0;
+
+	--radius: 10px;
+	--radius-lg: 14px;
+	--shadow: 0 1px 2px rgba(15, 23, 42, .06), 0 4px 12px rgba(15, 23, 42, .05);
+	--shadow-lg: 0 8px 30px rgba(15, 23, 42, .12);
+
+	--side-w: 232px;
+	--side-w-collapsed: 64px;
+	--topbar-h: 68px;
+
+	--font: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+	--mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, monospace;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+	margin: 0;
+	padding: 0;
+	font-family: var(--font);
+	color: var(--ink);
+	background: var(--ground);
+	font-size: 14px;
+	line-height: 1.5;
+	-webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4 { margin: 0; font-weight: 700; letter-spacing: -.01em; }
+a { color: var(--brand); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* Money and quantities line up in a column or they cannot be scanned. */
+.num, .money, td.num, th.num { font-variant-numeric: tabular-nums; text-align: right; }
+.mono { font-family: var(--mono); }
+
+/* ---------------------------------------------------------------- brand mark */
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand svg { width: 30px; height: 30px; flex: none; }
+.brand-words { display: flex; flex-direction: column; line-height: 1.15; }
+.brand-name { font-weight: 800; font-size: 16px; color: var(--ink); white-space: nowrap; }
+.brand-name span { color: var(--accent-ink); }
+.brand-by { font-size: 10px; color: var(--ink-4); white-space: nowrap; }
+
+/* ---------------------------------------------------------------- the gate */
+/* The sign-in page is where the mark is read, so it carries both of its
+   colours — sky at the top, a warm cast where the card sits. */
+.gate-body { background: linear-gradient(160deg,
+	var(--brand-soft) 0%, var(--ground) 45%, var(--accent-soft) 100%); }
+
+.gate {
+	min-height: 100vh;
+	display: grid;
+	place-items: center;
+	padding: 24px;
+}
+
+.gate-card {
+	width: 100%;
+	max-width: 400px;
+	background: var(--paper);
+	border: 1px solid var(--line);
+	border-radius: var(--radius-lg);
+	box-shadow: var(--shadow-lg);
+	padding: 32px;
+}
+
+.gate-brand { display: block; margin-bottom: 24px; }
+.gate-brand:hover { text-decoration: none; }
+.gate h1 { font-size: 20px; margin-bottom: 4px; }
+.gate-sub { margin: 0 0 20px; color: var(--ink-3); }
+
+.gate-form { display: flex; flex-direction: column; gap: 6px; }
+.gate-form label { font-weight: 600; font-size: 12px; color: var(--ink-2); margin-top: 10px; }
+
+.gate-error, .gate-note {
+	padding: 10px 12px;
+	border-radius: var(--radius);
+	margin-bottom: 16px;
+	font-size: 13px;
+}
+.gate-error { background: var(--danger-soft); color: var(--danger-ink); }
+.gate-note { background: var(--warn-soft); color: var(--warn); }
+
+.gate-foot { margin: 18px 0 0; font-size: 12px; color: var(--ink-4); text-align: center; }
+
+/* ---------------------------------------------------------------- inputs */
+input[type=text], input[type=email], input[type=password], input[type=number],
+input[type=date], input[type=search], input[type=tel], select, textarea {
+	width: 100%;
+	padding: 10px 12px;
+	border: 1px solid var(--line-2);
+	border-radius: var(--radius);
+	background: var(--paper);
+	font: inherit;
+	color: var(--ink);
+}
+input:focus, select:focus, textarea:focus {
+	outline: none;
+	border-color: var(--brand);
+	box-shadow: 0 0 0 3px var(--brand-soft);
+}
+input[readonly] { background: var(--ground-2); color: var(--ink-2); }
+
+/* ---------------------------------------------------------------- buttons */
+.btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	padding: 9px 14px;
+	border: 1px solid transparent;
+	border-radius: var(--radius);
+	background: var(--paper);
+	color: var(--ink);
+	font: inherit;
+	font-weight: 600;
+	cursor: pointer;
+	white-space: nowrap;
+	transition: background .12s, border-color .12s, transform .05s;
+}
+.btn:hover { text-decoration: none; }
+.btn:active { transform: translateY(1px); }
+.btn[disabled], .btn.is-disabled { opacity: .5; cursor: not-allowed; }
+
+.btn-primary { background: var(--accent); color: #3d2000; }
+.btn-primary:hover { background: var(--accent-dark); }
+.btn-accent { background: var(--brand); color: #fff; }
+.btn-accent:hover { background: var(--brand-dark); }
+.btn-danger { background: var(--danger); color: #fff; }
+.btn-outline { background: var(--paper); border-color: var(--line-2); }
+.btn-outline:hover { background: var(--ground-2); }
+.btn-quiet { background: transparent; color: var(--ink-3); }
+.btn-quiet:hover { background: var(--ground-2); color: var(--ink); }
+.btn-block { width: 100%; margin-top: 18px; padding: 11px; }
+.btn-lg { padding: 13px 20px; font-size: 15px; }
+.btn-sm { padding: 6px 10px; font-size: 12px; }
+.btn .ico { width: 16px; height: 16px; }
+
+/* ---------------------------------------------------------------- app shell */
+.app-body { overflow: hidden; }
+.app { display: flex; height: 100vh; }
+
+.side {
+	width: var(--side-w);
+	flex: none;
+	background: var(--paper);
+	border-right: 1px solid var(--line);
+	display: flex;
+	flex-direction: column;
+	transition: width .15s;
+}
+.side.is-collapsed { width: var(--side-w-collapsed); }
+.side.is-collapsed .brand-words,
+.side.is-collapsed .side-nav span,
+.side.is-collapsed .side-foot,
+.side.is-collapsed .side-group { display: none; }
+
+.side-brand { display: block; padding: 16px 16px 12px; }
+.side-brand:hover { text-decoration: none; }
+
+.side-nav { flex: 1; overflow-y: auto; padding: 4px 10px 12px; }
+.side-nav a, .side-soon {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding: 9px 10px;
+	border-radius: var(--radius);
+	color: var(--ink-2);
+	font-weight: 600;
+	margin-bottom: 1px;
+}
+.side-nav a:hover { background: var(--ground-2); color: var(--ink); text-decoration: none; }
+.side-nav a.is-active { background: var(--brand-soft); color: var(--brand-dark); }
+.side-nav a.is-active .ico { color: var(--brand); }
+.side-soon { color: var(--ink-4); cursor: default; }
+
+.side-group {
+	font-size: 10px;
+	font-weight: 700;
+	letter-spacing: .08em;
+	text-transform: uppercase;
+	color: var(--ink-4);
+	padding: 14px 10px 5px;
+}
+
+.side-foot { padding: 12px 16px; border-top: 1px solid var(--line); font-size: 11px; }
+.side-org { color: var(--ink-4); margin-top: 3px; }
+
+/* The till indicator. A cashier should never wonder whether it is open. */
+.side-till {
+	display: flex;
+	align-items: center;
+	gap: 7px;
+	padding: 7px 9px;
+	border-radius: var(--radius);
+	font-weight: 600;
+	font-size: 11px;
+	margin-bottom: 8px;
+}
+.side-till:hover { text-decoration: none; }
+.side-till .dot { width: 7px; height: 7px; border-radius: 50%; flex: none; }
+.side-till.is-open { background: var(--ok-soft); color: var(--ok-ink); }
+.side-till.is-open .dot { background: var(--ok); }
+.side-till.is-shut { background: var(--warn-soft); color: var(--warn); }
+.side-till.is-shut .dot { background: var(--warn); }
+
+.side-collapse-row { padding: 8px; border-top: 1px solid var(--line); text-align: right; }
+.side-collapse {
+	border: 1px solid var(--line);
+	background: var(--paper);
+	border-radius: 6px;
+	width: 26px; height: 26px;
+	cursor: pointer;
+	color: var(--ink-3);
+}
+
+.main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+
+.topbar {
+	height: var(--topbar-h);
+	flex: none;
+	background: var(--paper);
+	border-bottom: 1px solid var(--line);
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+	padding: 0 20px;
+}
+.topbar-title { min-width: 0; }
+.topbar-title h1 { font-size: 17px; display: flex; align-items: center; gap: 8px;
+	min-width: 0; }
+/* A screen about one thing names that thing in the heading, at heading size —
+   the stock ledger's item, for instance. It is the part that gives way when the
+   bar runs out of room; the shop chip never does. */
+.topbar-title h1 > .chip { flex: none; }
+.topbar-title h1 #for-item {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	font-weight: inherit;
+}
+.topbar-title h1 #for-item:not(:empty)::before {
+	content: "\00b7";
+	margin-right: 8px;
+	color: var(--ink-4);
+}
+.topbar-sub { margin: 1px 0 0; font-size: 12px; color: var(--ink-4); }
+.topbar-right { display: flex; align-items: center; gap: 8px; }
+.who { text-align: right; line-height: 1.25; margin-left: 4px; }
+.who .name { font-weight: 700; font-size: 12px; }
+.who .role { font-size: 11px; color: var(--ink-4); }
+.avatar {
+	width: 34px; height: 34px;
+	border-radius: 50%;
+	background: var(--accent);
+	color: #3d2000;
+	display: grid;
+	place-items: center;
+	font-weight: 700;
+	font-size: 12px;
+	flex: none;
+}
+
+.page { flex: 1; overflow-y: auto; padding: 20px; }
+
+/* ---------------------------------------------------------------- chips */
+.chip {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	padding: 2px 8px;
+	border-radius: 999px;
+	background: var(--ground-2);
+	color: var(--ink-2);
+	font-size: 11px;
+	font-weight: 700;
+	letter-spacing: .01em;
+}
+.chip-ok { background: var(--ok-soft); color: var(--ok-ink); }
+.chip-warn { background: var(--warn-soft); color: var(--warn); }
+.chip-bad { background: var(--danger-soft); color: var(--danger-ink); }
+.chip-info { background: var(--brand-soft); color: var(--brand-dark); }
+
+/* ---------------------------------------------------------------- panels */
+.panel {
+	background: var(--paper);
+	border: 1px solid var(--line);
+	border-radius: var(--radius-lg);
+	box-shadow: var(--shadow);
+	margin-bottom: 16px;
+	overflow: hidden;
+}
+.panel-head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 14px 16px;
+	border-bottom: 1px solid var(--line);
+}
+.panel-head h2 { font-size: 14px; }
+.panel-head .sub { font-size: 11px; color: var(--ink-4); margin-top: 1px; }
+.panel-body { padding: 16px; }
+
+/* The stock ledger's filter row. These used to borrow `.line-ctl`, whose inputs
+   are 74px wide — right for a quantity in a cart, far too narrow for a date, so
+   every one of them read "20/09/2…". They wrap onto their own line rather than
+   truncate, which is what a date on a small screen needs. */
+.ledger-filters { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; }
+.ledger-filters .ff { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.ledger-filters .ff > span {
+	font-size: 10px; font-weight: 700; letter-spacing: .08em;
+	text-transform: uppercase; color: var(--ink-4);
+}
+.ledger-filters input[type="date"] {
+	min-width: 152px; padding: 6px 9px; font-variant-numeric: tabular-nums;
+}
+.ledger-filters select { min-width: 150px; max-width: 220px; padding: 6px 9px; }
+
+@media (max-width: 760px) {
+	/* Below this the head stacks, so the filters take the full width and share
+	   it evenly instead of squeezing against the heading. */
+	.ledger-filters { width: 100%; }
+	.ledger-filters .ff { flex: 1 1 152px; }
+	.ledger-filters input[type="date"], .ledger-filters select { width: 100%; max-width: none; }
+}
+.panel-body.flush { padding: 0; }
+
+/* ---------------------------------------------------------------- tiles */
+.ctiles {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+	gap: 12px;
+	margin-bottom: 16px;
+}
+.ctile {
+	background: var(--paper);
+	border: 1px solid var(--line);
+	border-radius: var(--radius-lg);
+	box-shadow: var(--shadow);
+	padding: 14px 16px;
+}
+.ctile .label { font-size: 11px; color: var(--ink-4); font-weight: 700;
+	text-transform: uppercase; letter-spacing: .05em; }
+.ctile .value { font-size: 24px; font-weight: 800; margin-top: 4px;
+	font-variant-numeric: tabular-nums; }
+.ctile .foot { font-size: 11px; color: var(--ink-3); margin-top: 3px; }
+.ctile.is-ok .value { color: var(--ok-ink); }
+.ctile.is-warn .value { color: var(--warn); }
+.ctile.is-bad .value { color: var(--danger-ink); }
+/* Never --accent on type: #f8a619 on paper is 2.0:1. --accent-ink is the
+   orange that reads. */
+.ctile.is-accent .value { color: var(--accent-ink); }
+
+/* The three figures a till close turns on: what the book says, what was
+   counted, and the gap between them. Each wears its own colour so a cashier
+   reads the answer before they read the numbers — and so a manager glancing
+   over a shoulder sees it from standing. Tinted grounds rather than the plain
+   tile, because these three are the whole dialog. */
+.drawer-count { grid-template-columns: repeat(auto-fit, minmax(148px, 1fr)); }
+.drawer-count .ctile { box-shadow: none; }
+.drawer-count .ctile.is-accent { border-color: var(--accent); background: var(--accent-soft); }
+.drawer-count .ctile.is-ok { border-color: var(--ok); background: var(--ok-soft); }
+.drawer-count .ctile.is-warn { border-color: var(--warn); background: var(--warn-soft); }
+.drawer-count .ctile.is-bad { border-color: var(--danger); background: var(--danger-soft); }
+.drawer-count .ctile .foot { color: var(--ink-2); }
+
+/* A dialog head that names a till and the person on it. */
+.modal-head .chip { font-size: 12px; padding: 3px 10px; }
+.modal-head .who-name { color: var(--brand); font-weight: 700; }
+
+/* ---------------------------------------------------------------- tables */
+.tbl { width: 100%; border-collapse: collapse; font-size: 13px; }
+/* The head is the shop's orange. It stays put while the rows scroll under it,
+   so on a long list the column you are reading is always named.
+
+   Dark type on it, not white: #f8a619 carries white at 2.0:1 and is unreadable
+   — see the palette note. The ink below is 7.4:1. */
+.tbl th {
+	text-align: left;
+	font-size: 11px;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: .04em;
+	color: #3d2000;
+	padding: 9px 12px;
+	border-bottom: 1px solid var(--accent-ink);
+	background: var(--accent);
+	position: sticky;
+	top: 0;
+	z-index: 1;
+}
+.tbl td { padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+/* The shop's own line under a list of tills: a rule above it, no rule below,
+   so it reads as the sum of the rows rather than one more of them. */
+.tbl tr.is-total td { border-top: 2px solid var(--line-2); border-bottom: 0;
+	background: var(--ground); }
+.tbl td .chip { margin-left: 6px; vertical-align: baseline; }
+
+/* The counter page reads as a roll-call of tills rather than a ledger, so every
+   column starts at the same left edge — money included. The figures keep their
+   tabular spacing from `.num`, so digits still line up under each other; only
+   the alignment changes. Scoped to this page: elsewhere a money column that
+   does not end on a common right edge is harder to compare down. */
+.page-counter .tbl th,
+.page-counter .tbl td { text-align: left; }
+
+/* The bills and purchases lists read down the left edge too — every column,
+   money included. */
+.page-bills .tbl th,
+.page-bills .tbl td,
+.page-purchases .tbl th,
+.page-purchases .tbl td { text-align: left; }
+
+/* Two facts stacked in one cell: the thing, then the detail under it. Used for
+   the bill and its time, the customer and their number, the cashier and the
+   till they stood at. */
+.tbl .sub-line { font-size: 11px; color: var(--ink-3); margin-top: 2px;
+	font-variant-numeric: tabular-nums; }
+.tbl .sub-line .chip { font-size: 10px; padding: 1px 7px; }
+/* The minute, in a pill of the house blue. Only the time: the date beside it
+   reads as ordinary type, so the eye picks out the clock when scanning a day's
+   bills for the one that came in "around eight". */
+.time-pill {
+	display: inline-block;
+	margin-left: 6px;
+	padding: 1px 7px;
+	border-radius: 999px;
+	background: var(--brand-soft);
+	color: var(--brand-dark);
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+}
+/* A chip carries 8px of its own padding, so a column whose first line is a chip
+   reads as indented against every column of plain text beside it — and against
+   the plain line stacked under it. Pull it back by that padding and the chip's
+   text sits on the same left edge as everything else. */
+.tbl .chip-line { margin-left: -8px; }
+
+/* The till sits beside the name that stood at it, on the one line. */
+.tbl .till-chip { margin-left: 7px; vertical-align: baseline; }
+.tbl td.nowrap-cell { white-space: nowrap; }
+
+/* The name column. Every list here puts what the row *is* — a customer, a bill
+   number, a style — in a <strong> in the first cell, and the whole row is
+   clickable. Blue is where you are, so the thing you are about to open is blue;
+   the rest of the row stays quiet ink and does not compete with it. */
+.tbl tbody strong { color: var(--brand); font-weight: 700; }
+.tbl tbody tr:hover strong { color: var(--brand-dark); }
+.tbl tbody tr:hover { background: var(--ground); }
+.tbl tbody tr.is-clickable { cursor: pointer; }
+.tbl tfoot td { font-weight: 700; background: var(--ground); border-top: 2px solid var(--line-2); }
+.tbl .muted { color: var(--ink-4); }
+
+/* Any table that can outgrow its column scrolls inside its own box, never the page. */
+.tbl-wrap { overflow-x: auto; max-width: 100%; }
+
+/* ---------------------------------------------------------------- states */
+.loading, .empty {
+	padding: 40px 20px;
+	text-align: center;
+	color: var(--ink-4);
+}
+.empty h3 { font-size: 14px; color: var(--ink-2); margin-bottom: 4px; }
+
+/* ---------------------------------------------------------------- modal */
+.modal-back {
+	position: fixed;
+	inset: 0;
+	background: rgba(15, 23, 42, .45);
+	display: grid;
+	place-items: center;
+	padding: 20px;
+	z-index: 60;
+}
+.modal {
+	background: var(--paper);
+	border-radius: var(--radius-lg);
+	box-shadow: var(--shadow-lg);
+	width: 100%;
+	max-width: 520px;
+	max-height: 88vh;
+	display: flex;
+	flex-direction: column;
+}
+.modal-wide { max-width: 860px; }
+.modal-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding: 16px 18px;
+	border-bottom: 1px solid var(--line);
+}
+.modal-head h2 { font-size: 15px; }
+.modal-body { padding: 18px; overflow-y: auto; }
+.modal-foot {
+	display: flex;
+	justify-content: flex-end;
+	gap: 8px;
+	padding: 14px 18px;
+	border-top: 1px solid var(--line);
+	background: var(--ground);
+}
+
+/* ---------------------------------------------------------------- toast */
+.toasts {
+	position: fixed;
+	right: 18px;
+	bottom: 18px;
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	z-index: 80;
+}
+.toast {
+	background: var(--ink);
+	color: #fff;
+	padding: 11px 15px;
+	border-radius: var(--radius);
+	box-shadow: var(--shadow-lg);
+	font-weight: 600;
+	max-width: 380px;
+	animation: toast-in .16s ease-out;
+}
+.toast.is-bad { background: var(--danger); }
+.toast.is-ok { background: var(--ok); }
+@keyframes toast-in { from { opacity: 0; transform: translateY(8px); } }
+
+/* ---------------------------------------------------------------- forms */
+.field { margin-bottom: 14px; }
+.field label { display: block; font-weight: 600; font-size: 12px;
+	color: var(--ink-2); margin-bottom: 4px; }
+.field .hint { font-size: 11px; color: var(--ink-4); margin-top: 3px; }
+/* A column of block buttons — search results, mostly. `.btn-block` carries a
+   big top margin for standing alone under a form; in a list it wants a gap. */
+.stack { display: grid; gap: 6px; }
+.stack .btn-block { margin-top: 0; }
+
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.field-row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+
+/* ---------------------------------------------------------------- icons */
+.ico { width: 18px; height: 18px; flex: none; color: currentColor; }
+
+/* ---------------------------------------------------------------- responsive */
+@media (max-width: 900px) {
+	.side { position: fixed; inset: 0 auto 0 0; z-index: 50; transform: translateX(-100%); }
+	.side.is-open { transform: none; box-shadow: var(--shadow-lg); }
+	.topbar { padding: 0 12px; }
+	.topbar-sub, .who { display: none; }
+	.page { padding: 12px; }
+}
+
+/* ---------------------------------------------------------------- the POS */
+.pos-body .page { padding: 0; }
+.pos { flex: 1; display: grid; grid-template-columns: 1fr 380px; min-height: 0; }
+
+.pos-catalogue { display: flex; flex-direction: column; min-width: 0; padding: 14px; overflow: hidden; }
+.pos-search { display: flex; gap: 8px; margin-bottom: 12px; }
+.pos-search input { flex: 1; font-size: 16px; padding: 12px 14px; }
+/* The day picker sits beside the search, not across it. */
+.pos-search input[type="date"] { flex: 0 0 170px; font-size: 15px; }
+.pos-search select { width: 150px; }
+
+.tiles {
+	flex: 1;
+	overflow-y: auto;
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+	gap: 10px;
+	align-content: start;
+}
+.tile {
+	background: var(--paper);
+	border: 1px solid var(--line);
+	border-radius: var(--radius-lg);
+	padding: 11px 12px;
+	cursor: pointer;
+	text-align: left;
+	font: inherit;
+	transition: border-color .12s, box-shadow .12s;
+}
+.tile:hover { border-color: var(--brand); box-shadow: var(--shadow); }
+.tile .t-name { font-weight: 700; font-size: 13px; line-height: 1.25;
+	display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.tile .t-meta { font-size: 11px; color: var(--ink-4); margin-top: 3px; }
+.tile .t-foot { display: flex; justify-content: space-between; align-items: center;
+	margin-top: 8px; }
+.tile .t-rate { font-weight: 800; font-variant-numeric: tabular-nums; }
+.tile.is-out { opacity: .55; }
+
+/* A photo on top, the way a shopping list shows the thing before it names it.
+   The tile keeps its padding for the type and loses it for the picture, so the
+   image runs to the tile's own rounded edge instead of floating in a box. */
+.tile.has-photo { padding-top: 0; overflow: hidden; }
+.tile .t-photo {
+	display: block;
+	width: calc(100% + 24px);
+	margin: 0 -12px 9px;
+	aspect-ratio: 4 / 3;
+	object-fit: cover;
+	background: var(--ground-2);
+	border-bottom: 1px solid var(--line);
+}
+/* The shelf the thing is on, marked out from the style code beside it. Light
+   orange: a category is what you are looking *at*, not what you are doing. */
+.tile .t-cat {
+	display: inline-block;
+	margin-right: 5px;
+	padding: 1px 6px;
+	border-radius: 4px;
+	background: var(--accent-soft);
+	color: var(--accent-ink);
+	font-weight: 700;
+}
+
+/* Size and shade on a cart line. Two facts, so two chips — "S · Black" run
+   together is one string a cashier has to parse while somebody waits. */
+.line-marks { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 4px; }
+.line-marks .chip { font-size: 10.5px; padding: 1px 8px; }
+.chip-size { background: var(--accent); color: #3d2000; }
+/* The shade is painted from its swatch inline, so this is only the shape and a
+   hairline for the pale ones that would otherwise float on white. */
+.chip-shade { background: var(--ground-2); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .14); }
+
+/* The camera sits over the photo's corner, not in the tile's flow, so a tile
+   with a picture and one without are the same shape. */
+.tile { position: relative; }
+.t-cam {
+	position: absolute;
+	top: 6px; right: 6px;
+	z-index: 1;
+	display: inline-flex;
+	padding: 5px;
+	border: 0;
+	border-radius: 50%;
+	background: rgba(255, 255, 255, .88);
+	box-shadow: 0 1px 3px rgba(15, 23, 42, .25);
+	color: var(--ink-2);
+	line-height: 0;
+	cursor: pointer;
+	opacity: 0;
+	transition: opacity .12s;
+}
+.t-cam .ico { width: 15px; height: 15px; }
+.tile:hover .t-cam, .t-cam:focus-visible { opacity: 1; }
+/* Touch has no hover, so on a tablet at the counter it is simply always there. */
+@media (hover: none) { .t-cam { opacity: 1; } }
+
+.photo-preview {
+	display: grid;
+	place-items: center;
+	min-height: 140px;
+	margin-bottom: 12px;
+	padding: 10px;
+	border: 1px dashed var(--line-2);
+	border-radius: var(--radius);
+	background: var(--ground);
+}
+.photo-preview img { max-width: 100%; max-height: 220px; border-radius: var(--radius); }
+
+/* The size run. The single most useful thing on a garment counter. */
+.grid-wrap { overflow-x: auto; }
+.run { border-collapse: collapse; width: 100%; }
+.run th, .run td { border: 1px solid var(--line); padding: 0; text-align: center; }
+.run th { background: var(--ground); font-size: 11px; font-weight: 700; padding: 7px 9px;
+	color: var(--ink-2); white-space: nowrap; }
+.run th.axis { text-align: left; }
+.run td.axis { text-align: left; padding: 7px 9px; font-weight: 600; font-size: 12px;
+	background: var(--ground); white-space: nowrap; }
+.cell {
+	width: 100%; min-width: 62px; border: 0; background: transparent;
+	padding: 9px 6px; font: inherit; cursor: pointer;
+	font-variant-numeric: tabular-nums;
+}
+.cell:hover:not(:disabled) { background: var(--brand-soft); }
+.cell .c-qty { font-weight: 700; }
+.cell .c-new { font-size: 10px; color: var(--ink-4); }
+.cell:disabled { cursor: not-allowed; color: var(--ink-4); }
+.cell.is-out .c-qty { color: var(--danger); }
+
+/* The cart. */
+.pos-cart { border-left: 1px solid var(--line); background: var(--paper);
+	display: flex; flex-direction: column; min-height: 0; }
+/* Who this document is for — the customer on a bill, the supplier on a purchase.
+   One band, both screens. */
+.party-band { padding: 12px; border-bottom: 1px solid var(--line); }
+.party-band .btn-block { margin-top: 0; }
+/* A document made out to somebody named should not look like a walk-in. Brand
+   blue at full strength rather than a wash: the panel is white, so a band of
+   colour says it across the room where a tint only whispers. White on --brand
+   is 6.0:1. Everything on the row inverts with it — the avatar most of all,
+   because a blue circle on blue is no circle at all.
+   `.party` is only ever drawn when `.is-named` is set, so these are that row's
+   own colours and not an override of some other state. */
+.party-band.is-named { background: var(--brand); border-bottom-color: var(--brand-dark); }
+.party { display: flex; align-items: center; gap: 10px; }
+.party .party-face { flex: 0 0 38px; height: 38px; border-radius: 50%;
+	background: var(--paper); color: var(--brand); font-weight: 700; font-size: 13px;
+	letter-spacing: .5px; display: flex; align-items: center; justify-content: center; }
+.party .party-id { flex: 1; min-width: 0; }
+.party .nm { font-weight: 700; color: #fff; overflow: hidden;
+	text-overflow: ellipsis; white-space: nowrap; }
+.party .mo { font-size: 12px; color: rgba(255, 255, 255, .85);
+	font-variant-numeric: tabular-nums; }
+.party .party-edit { flex: 0 0 auto; padding: 7px; border: 0; border-radius: 8px;
+	background: transparent; color: #fff; line-height: 0; cursor: pointer; }
+.party .party-edit:hover { background: rgba(255, 255, 255, .18); }
+.party .party-edit .ico { width: 17px; height: 17px; }
+
+.cart-lines { flex: 1; overflow-y: auto; }
+.line { padding: 10px 12px; border-bottom: 1px solid var(--line); }
+.line-top { display: flex; justify-content: space-between; gap: 8px; }
+.line-name { font-weight: 600; font-size: 13px; line-height: 1.3; }
+.line-meta { font-size: 11px; color: var(--ink-4); }
+.line-amt { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.line-ctl { display: flex; align-items: center; gap: 6px; margin-top: 7px; }
+.line-ctl input { width: 74px; padding: 5px 7px; text-align: right; font-variant-numeric: tabular-nums; }
+.line-ctl .x { margin-left: auto; }
+.line-hint { font-size: 11px; color: var(--warn); background: var(--warn-soft);
+	padding: 4px 7px; border-radius: 6px; margin-top: 6px; }
+
+.cart-foot { border-top: 1px solid var(--line); padding: 12px; }
+.cart-total { display: flex; justify-content: space-between; align-items: baseline;
+	margin-bottom: 10px; }
+.cart-total .lbl { font-size: 12px; color: var(--ink-3); }
+.cart-total .val { font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.cart-sub { display: flex; justify-content: space-between; font-size: 12px;
+	color: var(--ink-3); margin-bottom: 3px; }
+
+.pay-modes { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+/* Clear, discount, pay — 20 / 30 / 50. The widths are the hierarchy: the one
+   that ends the sale is half the row, and the one that destroys the bill is the
+   hardest to hit by accident. */
+.cart-actions { display: grid; grid-template-columns: 2fr 3fr 5fr; gap: 8px; }
+.cart-actions .btn { padding: 11px 8px; }
+.btn-ico { display: inline-flex; align-items: center; justify-content: center;
+	line-height: 0; }
+.btn-ico .ico { width: 18px; height: 18px; }
+/* Money off reads as money off, not as another grey subtotal. */
+.cart-sub.is-off { color: var(--accent-ink); font-weight: 600; }
+.tender-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.tender-row .mode { flex: 1; font-weight: 600; }
+.tender-row input { width: 120px; text-align: right; }
+
+@media (max-width: 1100px) {
+	.pos { grid-template-columns: 1fr; }
+	.pos-cart { border-left: 0; border-top: 1px solid var(--line); max-height: 46vh; }
+}
+
+/* ---------------------------------------------------------------- pager */
+.pager {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	flex-wrap: wrap;
+	padding: 12px 16px;
+	border-top: 1px solid var(--line);
+	background: var(--ground);
+}
+.pager-count { font-size: 12px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.pager-buttons { display: flex; align-items: center; gap: 10px; }
+.pager-page {
+	font-size: 12px; font-weight: 600; color: var(--ink-3);
+	font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+
+/* ------------------------------------------------- taking things off a bill */
+.cart-picked {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	padding: 9px 12px;
+	background: var(--accent-soft);
+	border-bottom: 1px solid var(--line);
+	font-size: 12px;
+	font-weight: 700;
+	color: var(--accent-ink);
+	position: sticky;
+	top: 0;
+	z-index: 2;
+}
+.cart-picked > div { display: flex; gap: 6px; }
+
+.line.is-picked { background: var(--accent-soft); }
+.line-pick {
+	width: 17px; height: 17px; flex: none;
+	margin: 2px 2px 0 0;
+	accent-color: var(--accent-ink);
+	cursor: pointer;
+}
+.line-top { align-items: flex-start; }
+
+/* A cross, not a word: the cart row already carries a quantity and a rate, and
+   a third text button beside them reads as another field. */
+.line-x {
+	flex: none;
+	width: 26px; height: 26px;
+	margin: -3px -4px 0 0;
+	border: 0; border-radius: 6px;
+	background: transparent;
+	color: var(--ink-4);
+	font-size: 19px; line-height: 1;
+	cursor: pointer;
+	transition: background .12s, color .12s;
+}
+.line-x:hover { background: var(--danger-soft); color: var(--danger-ink); }
+.line-x:focus-visible { outline: 2px solid var(--danger); outline-offset: 1px; }
+
+/* ------------------------------------------------------------ taking money */
+.bill-line { font-size: 15px; }
+
+/* Modes are tiles, not a dropdown: at a counter the hand goes to a picture
+   faster than the eye reads a list, and tapping a second one splits the bill. */
+.pay-tiles {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(78px, 1fr));
+	gap: 8px;
+	margin: 14px 0 4px;
+}
+.pay-tile {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 6px;
+	padding: 11px 6px 9px;
+	background: var(--paper);
+	border: 1.5px solid var(--line);
+	border-radius: var(--radius);
+	color: var(--ink-3);
+	font: 600 11.5px/1.2 var(--font);
+	cursor: pointer;
+	transition: border-color .12s, background .12s, color .12s;
+}
+.pay-tile .ico { width: 21px; height: 21px; }
+.pay-tile span { text-align: center; }
+.pay-tile:hover { border-color: var(--brand); color: var(--ink-2); }
+.pay-tile:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.pay-tile.is-on {
+	border-color: var(--accent-ink);
+	background: var(--accent-soft);
+	color: var(--accent-ink);
+}
+
+.tender-list:not(:empty) {
+	display: flex;
+	flex-direction: column;
+	gap: 7px;
+	margin: 12px 0;
+	padding: 11px 0 0;
+	border-top: 1px solid var(--line);
+}
+.tender-row {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+.tender-mode {
+	display: flex;
+	align-items: center;
+	gap: 7px;
+	flex: 1;
+	min-width: 0;
+	font-size: 13px;
+	font-weight: 600;
+	color: var(--ink-2);
+}
+.tender-mode .ico { width: 17px; height: 17px; flex: none; color: var(--ink-4); }
+.tender-mode span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rupee { color: var(--ink-4); font-size: 13px; }
+.tender-amt {
+	width: 122px;
+	padding: 7px 10px;
+	border: 1px solid var(--line);
+	border-radius: 7px;
+	background: var(--paper);
+	color: var(--ink);
+	font: 600 14px/1 var(--mono);
+	text-align: right;
+	font-variant-numeric: tabular-nums;
+}
+.tender-amt:focus { outline: 0; border-color: var(--brand); background: var(--brand-soft); }
+.tender-x {
+	flex: none;
+	width: 24px; height: 24px;
+	border: 0; border-radius: 6px;
+	background: transparent;
+	color: var(--ink-4);
+	font-size: 17px; line-height: 1;
+	cursor: pointer;
+	transition: background .12s, color .12s;
+}
+.tender-x:hover { background: var(--danger-soft); color: var(--danger-ink); }
+
+/* The one number the cashier is really reading. Each state gets its own colour
+   so it is recognised before it is read — money still owed is not the same kind
+   of fact as money to hand back, and a card overpayment is not a fact at all. */
+.due-strip {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	margin-top: 12px;
+	padding: 13px 15px;
+	border-radius: var(--radius);
+	border-left: 4px solid;
+}
+.due-lbl { font-size: 12.5px; font-weight: 700; letter-spacing: .01em; }
+.due-val {
+	font: 800 22px/1 var(--mono);
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+.due-strip.is-short   { background: var(--warn-soft);   border-color: var(--warn);   color: var(--warn); }
+.due-strip.is-change  { background: var(--ok-soft);     border-color: var(--ok);     color: var(--ok-ink); }
+.due-strip.is-settled { background: var(--ground-2);    border-color: var(--line-2); color: var(--ink-2); }
+.due-strip.is-bad     { background: var(--danger-soft); border-color: var(--danger); color: var(--danger-ink); }
+.due-strip.is-change .due-val { font-size: 25px; }
+
+/* Attention that is not a warning — "new in", "reorder", a size run running out.
+   Orange is the mark's second colour, so it carries emphasis without ever
+   meaning something is wrong; that is what .chip-warn is for. */
+.chip-accent { background: var(--accent); color: #3d2000; }
+.rail-accent { border-left: 3px solid var(--accent); }
+
+/* --------------------------------------------------- customers: two panels */
+/* People on the left, one person's history on the right. A counter looking
+   somebody up keeps their place in the list while they read. */
+.cust-split {
+	display: grid;
+	grid-template-columns: minmax(260px, 340px) 1fr;
+	gap: 16px;
+	align-items: start;
+}
+@media (max-width: 900px) { .cust-split { grid-template-columns: 1fr; } }
+
+.cust-list {
+	background: var(--paper);
+	border: 1px solid var(--line);
+	border-radius: var(--radius-lg);
+	overflow: hidden;
+}
+.cust-search { padding: 12px; border-bottom: 1px solid var(--line); }
+.people { display: flex; flex-direction: column; }
+
+.person {
+	display: flex;
+	align-items: center;
+	gap: 11px;
+	width: 100%;
+	padding: 10px 12px;
+	border: 0;
+	border-bottom: 1px solid var(--line);
+	background: var(--paper);
+	font: inherit;
+	text-align: left;
+	cursor: pointer;
+	transition: background .12s;
+}
+.person:hover { background: var(--brand-soft); }
+.person.is-on { background: var(--accent-soft); }
+.person.is-on .person-name { color: var(--accent-ink); }
+.person:focus-visible { outline: 2px solid var(--brand); outline-offset: -2px; }
+
+.face {
+	width: 38px; height: 38px;
+	flex: none;
+	border-radius: 50%;
+	object-fit: cover;
+	background: var(--ground-2);
+}
+.face-letter {
+	display: grid;
+	place-items: center;
+	background: var(--brand);
+	color: #fff;
+	font-weight: 800;
+	font-size: 15px;
+	letter-spacing: 0;
+}
+.person-who { display: flex; flex-direction: column; min-width: 0; line-height: 1.3; }
+.person-name {
+	font-weight: 700; font-size: 13.5px; color: var(--ink);
+	overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.person-num { font-size: 12px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+
+.cust-list .pager { border-top: 0; padding: 10px 12px; }
+
+/* ------------------------------------------------------- the right-hand side */
+.cust-detail { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.cust-blank { padding: 60px 20px; }
+
+.cust-head {
+	display: flex;
+	align-items: center;
+	gap: 13px;
+	padding: 16px;
+	background: var(--paper);
+	border: 1px solid var(--line);
+	border-radius: var(--radius-lg);
+}
+.cust-head .face { width: 48px; height: 48px; font-size: 19px; }
+.cust-head h2 { font-size: 18px; }
+.cust-head > div { flex: 1; min-width: 0; }
+.cust-sub { font-size: 12.5px; color: var(--ink-3); }
+
+.cust-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+@media (max-width: 560px) { .cust-cards { grid-template-columns: 1fr; } }
+
+/* ------------------------------------------------------- a bill, looked at */
+.bill-meta {
+	display: flex; flex-wrap: wrap; gap: 14px;
+	margin-bottom: 12px;
+	font-size: 12px; color: var(--ink-3);
+}
+.bill-sums {
+	display: flex; flex-direction: column; gap: 5px;
+	margin: 14px 0 0; padding-top: 12px;
+	border-top: 1px solid var(--line);
+	margin-left: auto; max-width: 280px;
+}
+.bill-sum { display: flex; justify-content: space-between; gap: 24px; font-size: 13px; }
+.bill-sum .num { font-variant-numeric: tabular-nums; }
+.bill-sum.is-total {
+	font-weight: 800; font-size: 16px;
+	padding-top: 6px; border-top: 1px solid var(--line);
+}
+.bill-pays { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+
+/* The window chip and the way out, together at the end of the bill's header. */
+.bill-head-end { display: flex; align-items: center; gap: 10px; flex: none; }
+
+/* Short facts above a document's lines — against, reason, how the money went. */
+.bill-facts {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin-bottom: 14px;
+}
+.fact {
+	display: flex;
+	flex-direction: column;
+	gap: 1px;
+	padding: 7px 11px;
+	background: var(--ground);
+	border-radius: var(--radius);
+	border-left: 3px solid var(--accent);
+}
+.fact-lbl { font-size: 10.5px; font-weight: 700; text-transform: uppercase;
+	letter-spacing: .04em; color: var(--ink-3); }
+.fact-val { font-size: 13px; font-weight: 600; color: var(--ink); }
+
+/* ===================================================== purchase entry grid */
+/* A delivery is a list, so it is entered as one: a spreadsheet the buyer tabs
+   across, not a stack of cards. */
+.pg-tools { display: flex; gap: 8px; }
+.pg-wrap { overflow-x: auto; }
+
+.pgrid { width: 100%; border-collapse: collapse; font-size: 13px; }
+.pgrid thead th {
+	position: sticky; top: 0; z-index: 1;
+	background: var(--accent); color: #3d2000;
+	text-align: left; font-size: 9.5px; font-weight: 700;
+	text-transform: uppercase; letter-spacing: .04em;
+	padding: 7px 8px; border-bottom: 1px solid var(--accent-ink);
+	white-space: nowrap;
+}
+.pgrid th.pg-num, .pgrid th.pg-amt { text-align: right; }
+.pgrid td { padding: 3px 5px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.pgrid tbody tr:hover td { background: var(--brand-soft); }
+
+.pgrid th.pg-item { min-width: 210px; }
+.pgrid th.pg-var  { width: 120px; }
+.pgrid th.pg-num  { width: 92px; }
+.pgrid th.pg-uom  { width: 78px; }
+.pgrid th.pg-amt  { width: 108px; }
+.pgrid th.pg-x    { width: 74px; }
+
+/* Cell inputs are borderless until touched — a grid full of boxes is noise;
+   the focus ring is what says "type here". */
+.pg-in {
+	width: 100%; padding: 6px 7px;
+	border: 1px solid transparent; border-radius: 6px;
+	background: transparent; font: inherit; color: var(--ink);
+}
+.pg-in:hover { border-color: var(--line); }
+.pg-in:focus {
+	outline: 0; border-color: var(--brand);
+	background: var(--paper); box-shadow: 0 0 0 3px var(--brand-soft);
+}
+.pg-r { text-align: right; font-variant-numeric: tabular-nums; }
+select.pg-in { cursor: pointer; }
+
+.pg-amt {
+	text-align: right; font-weight: 700;
+	font-variant-numeric: tabular-nums; white-space: nowrap;
+	padding-right: 10px !important;
+}
+.pg-muted { color: var(--ink-4); padding-left: 7px; }
+
+.pg-rowmenu { display: flex; gap: 2px; justify-content: flex-end; align-items: center; }
+.pg-rowmenu .btn-sm { padding: 4px 6px; }
+.pg-rowmenu .ico { width: 15px; height: 15px; }
+.pg-del {
+	flex: none; width: 26px; height: 26px;
+	border: 0; border-radius: 6px; background: transparent;
+	color: var(--ink-4); font-size: 18px; line-height: 1; cursor: pointer;
+	transition: background .12s, color .12s;
+}
+.pg-del:hover { background: var(--danger-soft); color: var(--danger-ink); }
+
+.pg-hintrow td { padding: 0 8px 6px 8px; border-bottom: 1px solid var(--line); }
+.pg-tip { font-size: 11px; color: var(--ink-4); margin: 9px 2px 0; }
+
+/* ---- the item typeahead ---- */
+.combo { position: relative; }
+.combo-menu {
+	position: absolute; left: 0; right: 0; top: 100%; z-index: 40;
+	margin-top: 3px; max-height: 260px; overflow-y: auto;
+	background: var(--paper);
+	border: 1px solid var(--line-2); border-radius: 8px;
+	box-shadow: var(--shadow-lg);
+	min-width: 240px;
+}
+.combo-opt {
+	display: flex; flex-direction: column; gap: 1px;
+	padding: 7px 11px; cursor: pointer;
+	border-bottom: 1px solid var(--line);
+}
+.combo-opt:last-child { border-bottom: 0; }
+.combo-opt:hover, .combo-opt.is-active { background: var(--brand-soft); }
+.combo-opt.is-active { box-shadow: inset 3px 0 0 var(--brand); }
+.combo-nm { font-weight: 600; font-size: 13px; color: var(--ink); }
+.combo-meta { font-size: 11px; color: var(--ink-3); }
+.combo-empty { padding: 10px 12px; font-size: 12px; color: var(--ink-4); }
+
+/* ---- manage variants ---- */
+.vm-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+@media (max-width: 560px) { .vm-cols { grid-template-columns: 1fr; } }
+.vm-h { font-weight: 700; font-size: 12px; color: var(--ink-2);
+	display: block; margin-bottom: 6px; }
+.vm-list { display: flex; flex-direction: column; gap: 4px; }
+.vm-tick { display: flex; align-items: center; gap: 8px; font-size: 13px;
+	padding: 4px 6px; border-radius: 6px; cursor: pointer; }
+.vm-tick:hover { background: var(--ground); }
+
+/* ---- upload paste ---- */
+.pg-paste {
+	width: 100%; padding: 10px 12px;
+	border: 1px solid var(--line-2); border-radius: 8px;
+	font-family: var(--mono); font-size: 12px; line-height: 1.6;
+	resize: vertical;
+}
+.pg-paste:focus { outline: 0; border-color: var(--brand);
+	box-shadow: 0 0 0 3px var(--brand-soft); }
+.up-err {
+	margin-top: 14px; padding: 10px 12px;
+	background: var(--warn-soft); border-left: 3px solid var(--warn);
+	border-radius: 6px; font-size: 12px; color: var(--warn);
+}
+.up-err-h { font-weight: 700; margin-bottom: 4px; }
+.up-err ul { margin: 0; padding-left: 18px; }
+
+/* ------------------------------------------------ supplier account cards */
+.sup-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+@media (max-width: 640px) { .sup-cards { grid-template-columns: 1fr; } }
+/* Paid is money that is right (green); pending is money owed (amber). The
+   plain card is just a total and stays ink. */
+.ctile.is-ok .value  { color: var(--ok-ink); }
+.ctile.is-due .value { color: var(--warn); }
+.ctile.is-due { border-color: var(--warn); }
+.panel-note { font-size: 12px; color: var(--ink-3); align-self: center; }
+
+/* --------------------------------------------------- new item, at the counter */
+/* Sizes and colours as toggle chips: a garment's run is picked, not typed. */
+.chip-pick { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip-tog {
+	padding: 5px 11px; border: 1px solid var(--line-2); border-radius: 999px;
+	background: var(--paper); color: var(--ink-2); font: 600 12px/1 var(--font);
+	cursor: pointer; transition: background .12s, border-color .12s, color .12s;
+}
+.chip-tog:hover { border-color: var(--brand); }
+.chip-tog.is-on {
+	background: var(--accent-soft); border-color: var(--accent-ink);
+	color: var(--accent-ink);
+}
+.inline-check { display: flex; align-items: center; gap: 7px; font-size: 13px;
+	color: var(--ink-2); padding-top: 8px; }
+.inline-check input { width: 16px; height: 16px; accent-color: var(--brand); }
+
+/* The "create it" line at the foot of the item typeahead. */
+.combo-new {
+	display: flex; align-items: center; gap: 8px;
+	padding: 9px 11px; cursor: pointer;
+	color: var(--brand); font-weight: 700; font-size: 13px;
+	border-top: 1px solid var(--line); background: var(--brand-soft);
+}
+.combo-new:hover { background: var(--brand); color: #fff; }
+.combo-new .ico { width: 15px; height: 15px; }

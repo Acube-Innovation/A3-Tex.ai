@@ -1,0 +1,31 @@
+{#- Hang tags for a whole delivery: one sticker per garment received.
+
+    Twelve of a size means twelve tags, because each one is stapled to a
+    garment. Cloth is the exception — one label goes on the roll, not one per
+    metre — which `tex_label_rows` handles.
+-#}
+{%- set stickers = tex_label_rows(doc) -%}
+
+<div class="tex-labels">
+{%- for sticker in stickers %}
+	<div class="tex-label">
+		{%- if sticker.brand %}<div class="lb-brand">{{ sticker.brand }}</div>{% endif %}
+		<div class="lb-name">{{ sticker.item_name }}</div>
+		<div class="lb-meta">
+			{%- set bits = [] -%}
+			{%- if sticker.size %}{% set _ = bits.append(sticker.size) %}{% endif -%}
+			{%- if sticker.colour %}{% set _ = bits.append(sticker.colour) %}{% endif -%}
+			{%- if sticker.gsm %}{% set _ = bits.append(sticker.gsm ~ " GSM") %}{% endif -%}
+			{{ bits | join(" · ") }}
+		</div>
+		{%- if sticker.style %}<div class="lb-comp">{{ sticker.style }}</div>{% endif %}
+		<img class="lb-code" src="{{ tex_barcode(sticker.barcode, 10) }}">
+		<div class="lb-sku">{{ sticker.barcode }}</div>
+		{%- if sticker.mrp %}<div class="lb-mrp">MRP {{ tex_money(sticker.mrp) }}</div>{% endif %}
+	</div>
+{%- endfor %}
+</div>
+
+{%- if not stickers %}
+<p>Nothing on this document to label.</p>
+{%- endif %}

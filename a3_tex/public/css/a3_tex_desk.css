@@ -1,0 +1,25 @@
+/* A3-Tex.AI — the little the desk needs.
+ *
+ * The shop app at /tex loads its own kit and none of this. What is left is the
+ * handful of places an A3-Tex record shows up inside ERPNext's own chrome.
+ */
+
+.a3-tex-pill {
+	display: inline-block;
+	padding: 2px 8px;
+	border-radius: 999px;
+	font-size: 11px;
+	font-weight: 600;
+	line-height: 1.6;
+}
+.a3-tex-pill-open { background: #e7f7ef; color: #146c43; }
+.a3-tex-pill-closed { background: #eef2ff; color: #4338ca; }
+.a3-tex-pill-short { background: #fee2e2; color: #991b1b; }
+.a3-tex-pill-over { background: #fef3c7; color: #92400e; }
+
+/* A variance is the one number on a closing that must not be skimmed past. */
+[data-fieldname="cash_variance"] .control-value,
+[data-fieldname="difference"] .control-value {
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+}

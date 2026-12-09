@@ -1,0 +1,106 @@
+{
+ "actions": [],
+ "creation": "2026-09-09 09:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "mode_of_payment",
+  "is_cash",
+  "opening_amount",
+  "sales_amount",
+  "refund_amount",
+  "change_given",
+  "expected_amount",
+  "counted_amount",
+  "difference"
+ ],
+ "fields": [
+  {
+   "fieldname": "mode_of_payment",
+   "fieldtype": "Link",
+   "label": "Mode",
+   "options": "Mode of Payment",
+   "reqd": 1,
+   "in_list_view": 1,
+   "columns": 2
+  },
+  {
+   "fieldname": "is_cash",
+   "fieldtype": "Check",
+   "label": "Cash",
+   "read_only": 1,
+   "print_hide": 1
+  },
+  {
+   "fieldname": "opening_amount",
+   "fieldtype": "Currency",
+   "label": "Float",
+   "read_only": 1,
+   "in_list_view": 1,
+   "columns": 1,
+   "description": "What was in the drawer when the till opened."
+  },
+  {
+   "fieldname": "sales_amount",
+   "fieldtype": "Currency",
+   "label": "Taken",
+   "read_only": 1,
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "refund_amount",
+   "fieldtype": "Currency",
+   "label": "Refunded",
+   "read_only": 1,
+   "in_list_view": 1,
+   "columns": 1,
+   "description": "Money handed back on returns, already negative."
+  },
+  {
+   "fieldname": "change_given",
+   "fieldtype": "Currency",
+   "label": "Change Given",
+   "read_only": 1,
+   "columns": 1,
+   "description": "Cash only. The counter records what was tendered, so change has to come back out."
+  },
+  {
+   "fieldname": "expected_amount",
+   "fieldtype": "Currency",
+   "label": "Should Be",
+   "read_only": 1,
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "counted_amount",
+   "fieldtype": "Currency",
+   "label": "Counted",
+   "in_list_view": 1,
+   "columns": 1,
+   "description": "The only figure the cashier types."
+  },
+  {
+   "fieldname": "difference",
+   "fieldtype": "Currency",
+   "label": "Over / Short",
+   "read_only": 1,
+   "in_list_view": 1,
+   "columns": 1
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2026-09-09 09:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "A3 Tex Counter",
+ "name": "Tex Counter Closing Detail",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "istable": 1
+}

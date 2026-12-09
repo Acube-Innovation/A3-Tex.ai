@@ -1,0 +1,259 @@
+{
+ "actions": [],
+ "creation": "2026-09-09 09:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "default_company",
+  "counter_section",
+  "require_open_session",
+  "one_session_per_counter",
+  "require_denominations",
+  "auto_close_after_hours",
+  "counter_col",
+  "max_unapproved_variance",
+  "post_variance_journal",
+  "variance_account",
+  "selling_section",
+  "default_price_list",
+  "max_discount_percent",
+  "cart_line_limit",
+  "show_item_images",
+  "selling_col",
+  "apparel_slab_threshold",
+  "warn_on_slab_boundary",
+  "returns_section",
+  "return_window_days",
+  "exchange_window_days",
+  "require_return_reason",
+  "returns_col",
+  "allow_cash_refund",
+  "cash_refund_limit",
+  "purchase_section",
+  "purchase_flow",
+  "capture_mrp_at_purchase",
+  "purchase_col",
+  "default_markup_percent",
+  "low_stock_floor"
+ ],
+ "fields": [
+  {
+   "fieldname": "default_company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company"
+  },
+  {
+   "fieldname": "counter_section",
+   "fieldtype": "Section Break",
+   "label": "Counter"
+  },
+  {
+   "fieldname": "require_open_session",
+   "fieldtype": "Check",
+   "label": "A Till Must Be Open to Bill",
+   "default": "1",
+   "description": "Off only for a shop that does not count its drawer."
+  },
+  {
+   "fieldname": "one_session_per_counter",
+   "fieldtype": "Check",
+   "label": "One Cashier per Till",
+   "default": "1"
+  },
+  {
+   "fieldname": "require_denominations",
+   "fieldtype": "Check",
+   "label": "Count Notes at Close",
+   "default": "0"
+  },
+  {
+   "fieldname": "auto_close_after_hours",
+   "fieldtype": "Int",
+   "label": "Flag a Till Left Open For (hours)",
+   "default": "18"
+  },
+  {
+   "fieldname": "counter_col",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "max_unapproved_variance",
+   "fieldtype": "Currency",
+   "label": "Cashier May Close Short By",
+   "default": "100",
+   "description": "Above this a manager has to close the till."
+  },
+  {
+   "fieldname": "post_variance_journal",
+   "fieldtype": "Check",
+   "label": "Post the Short/Over to the Books",
+   "default": "1"
+  },
+  {
+   "fieldname": "variance_account",
+   "fieldtype": "Link",
+   "label": "Cash Short / Over Account",
+   "options": "Account",
+   "description": "Used when a counter has none of its own."
+  },
+  {
+   "fieldname": "selling_section",
+   "fieldtype": "Section Break",
+   "label": "Selling"
+  },
+  {
+   "fieldname": "default_price_list",
+   "fieldtype": "Link",
+   "label": "Selling Price List",
+   "options": "Price List"
+  },
+  {
+   "fieldname": "max_discount_percent",
+   "fieldtype": "Percent",
+   "label": "Discount Without Approval",
+   "default": "10"
+  },
+  {
+   "fieldname": "cart_line_limit",
+   "fieldtype": "Int",
+   "label": "Lines per Bill",
+   "default": "60"
+  },
+  {
+   "fieldname": "show_item_images",
+   "fieldtype": "Check",
+   "label": "Show Photos at the Counter",
+   "default": "0",
+   "description": "Put the item's photo on its tile in Sales. Leave off on a slow connection, or where the catalogue has no photos yet."
+  },
+  {
+   "fieldname": "selling_col",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "apparel_slab_threshold",
+   "fieldtype": "Currency",
+   "label": "Apparel GST Slab Turns At",
+   "default": "1000",
+   "description": "At or below this a garment is 5% GST; above it, 12%."
+  },
+  {
+   "fieldname": "warn_on_slab_boundary",
+   "fieldtype": "Check",
+   "label": "Warn Near the Slab",
+   "default": "1"
+  },
+  {
+   "fieldname": "returns_section",
+   "fieldtype": "Section Break",
+   "label": "Returns"
+  },
+  {
+   "fieldname": "return_window_days",
+   "fieldtype": "Int",
+   "label": "Return Window (days)",
+   "default": "7"
+  },
+  {
+   "fieldname": "exchange_window_days",
+   "fieldtype": "Int",
+   "label": "Exchange Window (days)",
+   "default": "15"
+  },
+  {
+   "fieldname": "require_return_reason",
+   "fieldtype": "Check",
+   "label": "A Return Needs a Reason",
+   "default": "1"
+  },
+  {
+   "fieldname": "returns_col",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "allow_cash_refund",
+   "fieldtype": "Check",
+   "label": "Allow Cash Refunds",
+   "default": "1"
+  },
+  {
+   "fieldname": "cash_refund_limit",
+   "fieldtype": "Currency",
+   "label": "Cash Refund Without Approval",
+   "default": "5000"
+  },
+  {
+   "fieldname": "purchase_section",
+   "fieldtype": "Section Break",
+   "label": "Buying"
+  },
+  {
+   "fieldname": "purchase_flow",
+   "fieldtype": "Select",
+   "label": "Purchase Flow",
+   "options": "Order, Receipt then Invoice\nReceipt then Invoice\nInvoice with Stock",
+   "default": "Order, Receipt then Invoice",
+   "description": "How goods come in. The purchase screen is the same either way."
+  },
+  {
+   "fieldname": "capture_mrp_at_purchase",
+   "fieldtype": "Check",
+   "label": "Set the Retail Price When Goods Land",
+   "default": "1"
+  },
+  {
+   "fieldname": "purchase_col",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "default_markup_percent",
+   "fieldtype": "Percent",
+   "label": "Suggested Markup",
+   "default": "45"
+  },
+  {
+   "fieldname": "low_stock_floor",
+   "fieldtype": "Int",
+   "label": "Call It Low Stock Below",
+   "default": "3"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2026-09-09 09:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "A3 Tex Operations",
+ "name": "A3 Tex Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1
+  },
+  {
+   "role": "A3 Tex Admin",
+   "read": 1,
+   "write": 1,
+   "create": 1
+  },
+  {
+   "role": "Tex Branch Manager",
+   "read": 1,
+   "write": 1
+  },
+  {
+   "role": "Tex Accounts",
+   "read": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1,
+ "issingle": 1
+}

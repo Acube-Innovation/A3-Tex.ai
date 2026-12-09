@@ -1,0 +1,88 @@
+{#- The 80mm slip the customer walks out with.
+
+    One template serves a sale and a return; a return prints its reason and the
+    bill it came off, because "why is this minus" is the first thing anybody
+    asks when they find it in a drawer a week later.
+-#}
+{%- set shop = tex_branch_profile(doc.branch) -%}
+{%- set is_return = doc.is_return -%}
+
+<div class="hdr">
+	<div style="font-weight:bold;font-size:10pt">{{ tex_company_name(doc.company) }}</div>
+	{%- if shop.address %}<div>{{ shop.address }}</div>{% endif %}
+	{%- if shop.phone %}<div>{{ shop.phone }}</div>{% endif %}
+	{%- if shop.gstin %}<div>GSTIN {{ shop.gstin }}</div>{% endif %}
+	<div class="rule"></div>
+	<div style="font-weight:bold">{{ "REFUND" if is_return else "TAX INVOICE" }}</div>
+</div>
+
+<table>
+	<tr><td>{{ doc.name }}</td>
+	    <td class="num">{{ tex_posted_at(doc) }}</td></tr>
+	<tr><td>{{ doc.customer_name }}</td>
+	    <td class="num">{{ tex_counter_code(doc.tex_counter) }}</td></tr>
+	{%- if is_return and doc.return_against %}
+	<tr><td colspan="2">Against {{ doc.return_against }}</td></tr>
+	{%- endif %}
+	{%- if is_return and doc.tex_return_reason %}
+	<tr><td colspan="2">Reason: {{ doc.tex_return_reason }}</td></tr>
+	{%- endif %}
+</table>
+
+<div class="rule"></div>
+
+<table>
+{%- for row in doc.items %}
+	<tr>
+		<td colspan="2">{{ row.item_name }}
+			{%- set bits = [] -%}
+			{%- if row.tex_size %}{% set _ = bits.append(row.tex_size) %}{% endif -%}
+			{%- if row.tex_colour %}{% set _ = bits.append(row.tex_colour) %}{% endif -%}
+			{%- if bits %} <b>{{ bits | join(" / ") }}</b>{% endif -%}
+		</td>
+	</tr>
+	<tr>
+		<td>&nbsp;&nbsp;{{ tex_qty(row.qty, row.uom) }} &times; {{ tex_money(row.rate) }}</td>
+		<td class="num">{{ tex_money(row.amount) }}</td>
+	</tr>
+{%- endfor %}
+</table>
+
+<div class="rule"></div>
+
+<table>
+	<tr><td>Subtotal</td><td class="num">{{ tex_money(doc.net_total) }}</td></tr>
+	{%- if doc.discount_amount %}
+	<tr><td>Discount</td><td class="num">-{{ tex_money(doc.discount_amount) }}</td></tr>
+	{%- endif %}
+	{%- for band in tex_rate_summary(doc) %}
+	<tr><td>GST {{ band.rate }}% on {{ tex_money(band.taxable) }}</td>
+	    <td class="num">{{ tex_money(band.total) }}</td></tr>
+	{%- endfor %}
+	<tr><td><b>{{ "REFUND" if is_return else "TOTAL" }}</b></td>
+	    <td class="num"><b>{{ tex_money((doc.rounded_total or doc.grand_total) | abs) }}</b></td></tr>
+</table>
+
+{%- if doc.payments %}
+<div class="rule"></div>
+<table>
+	{%- for pay in doc.payments %}
+	<tr><td>{{ pay.mode_of_payment }}</td><td class="num">{{ tex_money(pay.amount | abs) }}</td></tr>
+	{%- endfor %}
+	{%- if doc.change_amount %}
+	<tr><td>Change</td><td class="num">{{ tex_money(doc.change_amount) }}</td></tr>
+	{%- endif %}
+</table>
+{%- endif %}
+
+<div class="rule"></div>
+<div class="hdr">
+	<div>{{ tex_qty(doc.total_qty) }} piece(s) · served by
+		{{ frappe.db.get_value("Employee", doc.tex_cashier, "employee_name") or "" }}</div>
+	{%- if not is_return %}
+	<div style="margin-top:4px">Exchange within
+		{{ tex_setting("exchange_window_days", 15) }} days with this bill.</div>
+	<div>Cut cloth and altered garments cannot be taken back.</div>
+	{%- endif %}
+	<div style="margin-top:4px">Thank you</div>
+</div>

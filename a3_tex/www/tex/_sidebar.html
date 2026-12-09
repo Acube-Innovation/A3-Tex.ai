@@ -1,0 +1,71 @@
+{#- A3-Tex shop navigation. Each page sets `active`.
+
+	One tuple list, one place to change the menu: (key, label, href, icon).
+	A group heading is a row whose href is None and whose key starts with "#".
+-#}
+{%- set nav = [
+	("dashboard", "Dashboard", "/tex/dashboard", "grid"),
+	("counter", "Counter", "/tex/counter", "cash"),
+
+	("#sell", "Selling", none, none),
+	("sales", "Sales", "/tex/sales", "tag"),
+	("returns", "Returns", "/tex/returns", "undo"),
+	("bills", "Bills", "/tex/bills", "file"),
+	("customers", "Customers", "/tex/customers", "users"),
+
+	("#buy", "Buying", none, none),
+	("purchases", "Purchases", "/tex/purchases", "truck"),
+	("purchase-returns", "Purchase Returns", "/tex/purchase_returns", "box"),
+	("suppliers", "Suppliers", "/tex/suppliers", "supplier"),
+
+	("#stock", "Stock", none, none),
+	("stock", "Stock", "/tex/stock", "tiles"),
+	("ledger", "Stock Ledger", "/tex/ledger", "book"),
+
+	("#more", none, none, none),
+	("reports", "Reports", "/tex/reports", "chart"),
+	("settings", "Settings", "/tex/settings", "gear"),
+] -%}
+
+<aside class="side" id="side">
+	<a class="side-brand" href="/tex/dashboard">{% include "a3_tex/www/tex/_mark.html" %}</a>
+
+	<nav class="side-nav">
+		{% for key, label, href, icon in nav %}
+			{% if key.startswith("#") %}
+				<div class="side-group">{{ _(label) if label else "" }}</div>
+			{% elif href %}
+			<a href="{{ href }}" class="{{ 'is-active' if active == key else '' }}">
+				{% include "a3_tex/www/tex/_icons.html" %}<span>{{ _(label) }}</span></a>
+			{% else %}
+			<span class="side-soon" title="{{ _('Coming next') }}">
+				{% include "a3_tex/www/tex/_icons.html" %}<span>{{ _(label) }}</span></span>
+			{% endif %}
+		{% endfor %}
+	</nav>
+
+	<div class="side-foot">
+		{#- The cashier should never have to wonder whether the till is open. -#}
+		{% if me and me.counter %}
+		<a class="side-till is-open" href="/tex/counter">
+			<span class="dot"></span>
+			<span>{{ me.counter_code or me.counter }}{% if me.session_opened_at %}
+				· {{ _("open since") }} {{ me.session_opened_at }}{% endif %}</span>
+		</a>
+		{% elif me and me.can_open_counter %}
+		<a class="side-till is-shut" href="/tex/counter?open=1">
+			<span class="dot"></span><span>{{ _("No till open") }}</span></a>
+		{% endif %}
+
+		<div class="side-org">{{ company }}</div>
+		<div class="side-org">{{ _("Shop") }}: {{ me.branch if me else "" }}</div>
+		{% if me and me.is_manager %}
+		<a href="/tex/logout?to=/login">{{ _("Head office system") }}</a>
+		{% endif %}
+	</div>
+
+	<div class="side-collapse-row">
+		<button class="side-collapse" id="side-collapse" type="button"
+		        aria-label="{{ _('Collapse menu') }}">‹</button>
+	</div>
+</aside>

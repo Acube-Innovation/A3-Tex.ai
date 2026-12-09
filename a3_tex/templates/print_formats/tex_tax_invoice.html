@@ -1,0 +1,104 @@
+{#- The A4 GST invoice, for a customer who needs one for their books.
+
+    The rate table comes from `item_wise_tax_detail`, not from the tax rows: a
+    textile bill routinely mixes 5% and 12%, and india_compliance leaves the
+    document's tax row saying one rate while charging another per line.
+-#}
+{%- set shop = tex_branch_profile(doc.branch) -%}
+
+<div style="display:flex;justify-content:space-between;align-items:flex-start">
+	<div>
+		<div style="font-size:13pt;font-weight:bold">{{ tex_company_name(doc.company) }}</div>
+		{%- if shop.address %}<div class="muted">{{ shop.address }}</div>{% endif %}
+		{%- if shop.phone %}<div class="muted">{{ shop.phone }}</div>{% endif %}
+		{%- if shop.gstin %}<div class="muted">GSTIN {{ shop.gstin }}</div>{% endif %}
+	</div>
+	<div style="text-align:right">
+		<div style="font-size:12pt;font-weight:bold">
+			{{ "CREDIT NOTE" if doc.is_return else "TAX INVOICE" }}</div>
+		<div>{{ doc.name }}</div>
+		<div class="muted">{{ frappe.utils.formatdate(doc.posting_date, "dd MMM yyyy") }}</div>
+	</div>
+</div>
+
+<table style="margin-top:14px">
+	<tr>
+		<td style="width:50%">
+			<b>Billed to</b><br>{{ doc.customer_name }}
+			{%- if doc.contact_mobile %}<br>{{ doc.contact_mobile }}{% endif %}
+		</td>
+		<td>
+			<b>Shop</b><br>{{ doc.branch or "" }}
+			{%- if doc.tex_counter %}<br>Counter {{ tex_counter_code(doc.tex_counter) }}{% endif %}
+			{%- if doc.is_return and doc.return_against %}<br>Against {{ doc.return_against }}{% endif %}
+		</td>
+	</tr>
+</table>
+
+<table style="margin-top:14px">
+	<thead>
+		<tr>
+			<th style="width:26px">#</th><th>Item</th><th>Size / Colour</th><th>HSN</th>
+			<th class="num">Qty</th><th class="num">Rate</th><th class="num">Amount</th>
+		</tr>
+	</thead>
+	<tbody>
+	{%- for row in doc.items %}
+		<tr>
+			<td>{{ loop.index }}</td>
+			<td>{{ row.item_name }}<div class="muted">{{ row.item_code }}</div></td>
+			<td>{{ [row.tex_size, row.tex_colour] | select | join(" / ") }}</td>
+			<td>{{ row.gst_hsn_code or "" }}</td>
+			<td class="num">{{ tex_qty(row.qty, row.uom) }}</td>
+			<td class="num">{{ tex_money(row.rate) }}</td>
+			<td class="num">{{ tex_money(row.amount) }}</td>
+		</tr>
+	{%- endfor %}
+	</tbody>
+</table>
+
+<div style="display:flex;justify-content:space-between;margin-top:14px;gap:20px">
+	<div style="flex:1">
+		<b>GST by rate</b>
+		<table style="margin-top:4px">
+			<thead>
+				<tr><th class="num">Rate</th><th class="num">Taxable</th>
+				    <th class="num">CGST</th><th class="num">SGST</th><th class="num">IGST</th></tr>
+			</thead>
+			<tbody>
+			{%- for band in tex_rate_summary(doc) %}
+				<tr>
+					<td class="num">{{ band.rate }}%</td>
+					<td class="num">{{ tex_money(band.taxable) }}</td>
+					<td class="num">{{ tex_money(band.cgst) }}</td>
+					<td class="num">{{ tex_money(band.sgst) }}</td>
+					<td class="num">{{ tex_money(band.igst) }}</td>
+				</tr>
+			{%- endfor %}
+			</tbody>
+		</table>
+	</div>
+
+	<table class="totals" style="width:250px">
+		<tr><td>Net total</td><td class="num">{{ tex_money(doc.net_total) }}</td></tr>
+		{%- if doc.discount_amount %}
+		<tr><td>Discount</td><td class="num">-{{ tex_money(doc.discount_amount) }}</td></tr>
+		{%- endif %}
+		{%- for tax in doc.taxes %}
+		<tr><td>{{ tax.description }}</td><td class="num">{{ tex_money(tax.tax_amount) }}</td></tr>
+		{%- endfor %}
+		<tr class="grand"><td><b>Total</b></td>
+		    <td class="num"><b>{{ tex_money(doc.rounded_total or doc.grand_total) }}</b></td></tr>
+	</table>
+</div>
+
+<p class="muted" style="margin-top:10px">
+	{{ tex_words(doc.rounded_total or doc.grand_total) }}</p>
+
+<div style="display:flex;justify-content:space-between;margin-top:34px">
+	<div class="muted">Goods once sold are exchangeable within
+		{{ tex_setting("exchange_window_days", 15) }} days with this bill.<br>
+		Cut cloth and altered garments cannot be taken back.</div>
+	<div style="text-align:center">For {{ tex_company_name(doc.company) }}<br><br><br>
+		Authorised signatory</div>
+</div>

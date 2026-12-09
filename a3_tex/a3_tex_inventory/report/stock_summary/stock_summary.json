@@ -1,0 +1,38 @@
+{
+ "add_total_row": 0,
+ "columns": [],
+ "creation": "2026-09-09 09:00:00.000000",
+ "disabled": 0,
+ "docstatus": 0,
+ "doctype": "Report",
+ "filters": [],
+ "idx": 0,
+ "is_standard": "Yes",
+ "letter_head": null,
+ "modified": "2026-09-09 09:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "A3 Tex Inventory",
+ "name": "Stock Summary",
+ "owner": "Administrator",
+ "prepared_report": 0,
+ "ref_doctype": "Bin",
+ "report_name": "Stock Summary",
+ "report_type": "Script Report",
+ "roles": [
+  {
+   "role": "A3 Tex Admin"
+  },
+  {
+   "role": "Tex Branch Manager"
+  },
+  {
+   "role": "Tex Store Keeper"
+  },
+  {
+   "role": "Tex Purchase Officer"
+  },
+  {
+   "role": "Tex Cashier"
+  }
+ ]
+}

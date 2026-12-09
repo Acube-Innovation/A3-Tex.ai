@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="csrf-token" content="{{ csrf_token }}">
+	<meta name="robots" content="noindex">
+	<title>{{ _("Sales") }} · {{ me.branch }} · {{ app_name }}</title>
+	<link rel="stylesheet" href="/assets/a3_tex/css/a3_tex.css?v={{ asset_v }}">
+	<script src="/assets/a3_tex/js/a3_tex.js?v={{ asset_v }}" defer></script>
+	<script src="/assets/a3_tex/js/a3_kit.js?v={{ asset_v }}" defer></script>
+	<script src="/assets/a3_tex/js/a3_pos.js?v={{ asset_v }}" defer></script>
+</head>
+<body class="app-body pos-body">
+<div class="app">
+
+	{% include "a3_tex/www/tex/_sidebar.html" %}
+
+	<div class="main">
+		<header class="topbar">
+			<div class="topbar-title">
+				<h1>{{ _("Sales") }} <span class="chip" id="till-chip">…</span></h1>
+				<p class="topbar-sub">{{ _("Scan a tag, or search by name, style or colour") }}</p>
+			</div>
+			<div class="topbar-right">
+				<button class="btn btn-outline btn-sm" id="recall">{{ _("Recall") }}
+					<span class="chip" id="held-count">0</span></button>
+				<button class="btn btn-outline btn-sm" id="hold">{{ _("Hold") }}</button>
+				<div class="who">
+					<div class="name">{{ me.employee_name }}</div>
+					<div class="role">{{ me.designation or "" }}</div>
+				</div>
+				<div class="avatar">{{ initials }}</div>
+			</div>
+		</header>
+
+		<main class="pos">
+			<section class="pos-catalogue">
+				<div class="pos-search">
+					<input type="search" id="search" autocomplete="off"
+					       placeholder="{{ _('Scan a tag or type a name…') }}" autofocus>
+					<select id="kind">
+						<option value="">{{ _("Everything") }}</option>
+						<option value="Garment">{{ _("Garments") }}</option>
+						<option value="Fabric">{{ _("Fabric") }}</option>
+						<option value="Made-up">{{ _("Home") }}</option>
+						<option value="Accessory">{{ _("Accessories") }}</option>
+					</select>
+				</div>
+				<div class="tiles" id="tiles">
+					<div class="loading">{{ _("Loading…") }}</div>
+				</div>
+			</section>
+
+			<aside class="pos-cart">
+				{#- Replaced by `drawCustomer` the moment the script runs; it is here
+				    so the panel does not open on a hole, and it is the same button
+				    so nothing moves when it is swapped. -#}
+				<div class="party-band" id="customer">
+					<button class="btn btn-accent btn-block" type="button">
+						{{ _("Walk-in Customer - Tap to Add / Find") }}</button>
+				</div>
+				<div class="cart-lines" id="lines">
+					<div class="empty"><p>{{ _("Nothing on the bill yet.") }}</p></div>
+				</div>
+				<div class="cart-foot" id="foot"></div>
+			</aside>
+		</main>
+	</div>
+
+{% include "a3_tex/www/tex/_glyphs.html" %}
+
+</div>
+</body>
+</html>

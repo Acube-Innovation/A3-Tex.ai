@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="csrf-token" content="{{ csrf_token }}">
+	<meta name="robots" content="noindex">
+	<title>{{ _("Counter") }} · {{ me.branch }} · {{ app_name }}</title>
+	<link rel="stylesheet" href="/assets/a3_tex/css/a3_tex.css?v={{ asset_v }}">
+	<script src="/assets/a3_tex/js/a3_tex.js?v={{ asset_v }}" defer></script>
+	<script src="/assets/a3_tex/js/a3_kit.js?v={{ asset_v }}" defer></script>
+	<script src="/assets/a3_tex/js/a3_counter.js?v={{ asset_v }}" defer></script>
+</head>
+<body class="app-body" data-open-now="{{ 1 if open_now else 0 }}">
+<div class="app">
+
+	{% include "a3_tex/www/tex/_sidebar.html" %}
+
+	<div class="main">
+		<header class="topbar">
+			<div class="topbar-title">
+				<h1>{{ _("Counter") }} <span class="chip">{{ me.branch }}</span></h1>
+				<p class="topbar-sub">{{ _("Open a till, watch the drawer, count it at the end of the day") }}</p>
+			</div>
+			<div class="topbar-right">
+				<button class="btn btn-quiet btn-icon" id="refresh">
+					{% set icon = "refresh" %}{% include "a3_tex/www/tex/_icons.html" %}
+					{{ _("Refresh") }}</button>
+				<div class="who">
+					<div class="name">{{ me.employee_name }}</div>
+					<div class="role">{{ me.designation or "" }}</div>
+				</div>
+				<div class="avatar">{{ initials }}</div>
+				<a class="btn btn-quiet" href="/tex/logout">{{ _("Sign out") }}</a>
+			</div>
+		</header>
+
+		<main class="page page-counter">
+			<div id="drawer"></div>
+			<div id="counters"></div>
+			<div id="daybook"></div>
+		</main>
+	</div>
+
+</div>
+</body>
+</html>

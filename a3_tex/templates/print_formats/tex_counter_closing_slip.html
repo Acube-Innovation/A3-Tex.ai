@@ -1,0 +1,101 @@
+{#- The slip the cashier hands the manager.
+
+    Everything on it was recomputed from the ledger; the only figures the
+    cashier typed are the counted ones, which is why they sit next to what the
+    books expected rather than replacing them.
+-#}
+{%- set shop = tex_branch_profile(doc.branch) -%}
+
+<div class="slip">
+	<div class="slip-head">
+		<div class="slip-shop">{{ tex_company_name(doc.company) }}</div>
+		<div class="slip-sub">{{ doc.branch }}{% if shop.gstin %} · GSTIN {{ shop.gstin }}{% endif %}</div>
+		<h2>Till Closing · {{ doc.counter_code }}</h2>
+	</div>
+
+	<table class="slip-meta">
+		<tr>
+			<td><b>Slip</b><br>{{ doc.name }}</td>
+			<td><b>Cashier</b><br>{{ frappe.db.get_value("User", doc.cashier, "full_name") or doc.cashier }}</td>
+			<td><b>Opened</b><br>{{ frappe.utils.format_datetime(doc.period_start_date, "dd MMM, hh:mm a") }}</td>
+			<td><b>Closed</b><br>{{ frappe.utils.format_datetime(doc.period_end_date, "dd MMM, hh:mm a") }}</td>
+		</tr>
+	</table>
+
+	<h3>The shift</h3>
+	<table>
+		<tr><td>Bills</td><td class="num">{{ doc.bill_count }}</td>
+		    <td>Sold</td><td class="num">{{ tex_money(doc.gross_total) }}</td></tr>
+		<tr><td>Returns</td><td class="num">{{ doc.return_count }}</td>
+		    <td>Came back</td><td class="num">{{ tex_money(doc.return_total) }}</td></tr>
+		<tr><td>Pieces</td><td class="num">{{ tex_qty(doc.total_qty) }}</td>
+		    <td><b>Net</b></td><td class="num"><b>{{ tex_money(doc.net_total) }}</b></td></tr>
+	</table>
+
+	<h3>The drawer</h3>
+	<table>
+		<thead>
+			<tr>
+				<th>Mode</th><th class="num">Float</th><th class="num">Taken</th>
+				<th class="num">Refunded</th><th class="num">Change</th>
+				<th class="num">Should be</th><th class="num">Counted</th><th class="num">Out by</th>
+			</tr>
+		</thead>
+		<tbody>
+		{%- for row in doc.payment_reconciliation %}
+			<tr>
+				<td>{{ row.mode_of_payment }}</td>
+				<td class="num">{{ tex_money(row.opening_amount) }}</td>
+				<td class="num">{{ tex_money(row.sales_amount) }}</td>
+				<td class="num">{{ tex_money(row.refund_amount) }}</td>
+				<td class="num">{% if row.change_given %}-{{ tex_money(row.change_given) }}{% else %}—{% endif %}</td>
+				<td class="num">{{ tex_money(row.expected_amount) }}</td>
+				<td class="num">{{ tex_money(row.counted_amount) }}</td>
+				<td class="num">{% if row.difference %}<b>{{ tex_money(row.difference) }}</b>{% else %}—{% endif %}</td>
+			</tr>
+		{%- endfor %}
+		</tbody>
+	</table>
+
+	{%- if doc.denominations %}
+	<h3>Notes counted</h3>
+	<table class="notes">
+		<tr>
+			{%- for row in doc.denominations %}{% if row.count %}
+			<td>{{ tex_money(row.denomination) }} × {{ row.count }} = {{ tex_money(row.amount) }}</td>
+			{%- endif %}{% endfor %}
+		</tr>
+	</table>
+	{%- endif %}
+
+	<table class="verdict">
+		<tr>
+			<td>Cash should be</td><td class="num">{{ tex_money(doc.expected_cash) }}</td>
+		</tr>
+		<tr>
+			<td>Cash counted</td><td class="num">{{ tex_money(doc.counted_cash) }}</td>
+		</tr>
+		<tr class="grand">
+			<td>{% if doc.cash_variance < 0 %}Short by{% elif doc.cash_variance > 0 %}Over by{% else %}Balanced{% endif %}</td>
+			<td class="num">{% if doc.cash_variance %}{{ tex_money(doc.cash_variance | abs) }}{% else %}—{% endif %}</td>
+		</tr>
+	</table>
+
+	{%- if doc.is_force_closed %}
+	<p class="note"><b>Closed for the cashier by
+		{{ frappe.db.get_value("User", doc.forced_by, "full_name") or doc.forced_by }}.</b>
+		{{ doc.force_reason }}</p>
+	{%- endif %}
+	{%- if doc.variance_journal_entry %}
+	<p class="note">Written to the books as {{ doc.variance_journal_entry }}.</p>
+	{%- endif %}
+	{%- if doc.remarks %}<p class="note">{{ doc.remarks }}</p>{% endif %}
+
+	<table class="signoff">
+		<tr>
+			<td>Counted by<br><br>______________________<br>
+				{{ frappe.db.get_value("User", doc.cashier, "full_name") or doc.cashier }}</td>
+			<td>Checked by<br><br>______________________<br>Manager</td>
+		</tr>
+	</table>
+</div>

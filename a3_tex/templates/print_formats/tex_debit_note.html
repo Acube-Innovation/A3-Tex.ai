@@ -1,0 +1,88 @@
+{#- The debit note the supplier's accounts department needs.
+
+    A return Purchase Invoice, printed as what it is. The rate table comes from
+    `item_wise_tax_detail`, so a mixed-rate return shows the ITC actually being
+    reversed rather than the document's headline rate.
+-#}
+{%- set shop = tex_branch_profile(doc.branch) -%}
+
+<div style="display:flex;justify-content:space-between;align-items:flex-start">
+	<div>
+		<div style="font-size:13pt;font-weight:bold">{{ tex_company_name(doc.company) }}</div>
+		{%- if shop.address %}<div class="muted">{{ shop.address }}</div>{% endif %}
+		{%- if shop.gstin %}<div class="muted">GSTIN {{ shop.gstin }}</div>{% endif %}
+	</div>
+	<div style="text-align:right">
+		<div style="font-size:12pt;font-weight:bold">DEBIT NOTE</div>
+		<div>{{ doc.name }}</div>
+		<div class="muted">{{ frappe.utils.formatdate(doc.posting_date, "dd MMM yyyy") }}</div>
+	</div>
+</div>
+
+<table style="margin-top:14px">
+	<tr>
+		<td style="width:50%"><b>To</b><br>{{ doc.supplier_name }}
+			{%- if doc.get("supplier_gstin") %}<br>GSTIN {{ doc.supplier_gstin }}{% endif %}</td>
+		<td>
+			<b>Against</b><br>{{ doc.return_against or "—" }}
+			{%- if doc.tex_return_reason %}<br><b>Reason</b> {{ doc.tex_return_reason }}{% endif %}
+		</td>
+	</tr>
+</table>
+
+{%- if doc.tex_return_remarks %}
+<p class="muted" style="margin-top:8px">{{ doc.tex_return_remarks }}</p>
+{%- endif %}
+
+<table style="margin-top:12px">
+	<thead>
+		<tr><th>Item</th><th>Size / Colour</th><th>HSN</th>
+		    <th class="num">Qty</th><th class="num">Rate</th><th class="num">Amount</th></tr>
+	</thead>
+	<tbody>
+	{%- for row in doc.items %}
+		<tr>
+			<td>{{ row.item_name }}<div class="muted">{{ row.item_code }}</div></td>
+			<td>{{ [row.tex_size, row.tex_colour] | select | join(" / ") }}</td>
+			<td>{{ row.get("gst_hsn_code") or "" }}</td>
+			<td class="num">{{ tex_qty(row.qty | abs, row.uom) }}</td>
+			<td class="num">{{ tex_money(row.rate) }}</td>
+			<td class="num">{{ tex_money(row.amount | abs) }}</td>
+		</tr>
+	{%- endfor %}
+	</tbody>
+</table>
+
+<div style="display:flex;justify-content:space-between;margin-top:14px;gap:20px">
+	<div style="flex:1">
+		{%- set bands = tex_rate_summary(doc) %}
+		{%- if bands %}
+		<b>ITC reversed, by rate</b>
+		<table style="margin-top:4px">
+			<thead><tr><th class="num">Rate</th><th class="num">Taxable</th>
+			           <th class="num">Tax</th></tr></thead>
+			<tbody>
+			{%- for band in bands %}
+			<tr><td class="num">{{ band.rate }}%</td>
+			    <td class="num">{{ tex_money(band.taxable | abs) }}</td>
+			    <td class="num">{{ tex_money(band.total | abs) }}</td></tr>
+			{%- endfor %}
+			</tbody>
+		</table>
+		{%- endif %}
+	</div>
+	<table class="totals" style="width:250px">
+		<tr><td>Net</td><td class="num">{{ tex_money(doc.net_total | abs) }}</td></tr>
+		{%- for tax in doc.taxes %}
+		<tr><td>{{ tax.description }}</td>
+		    <td class="num">{{ tex_money(tax.tax_amount | abs) }}</td></tr>
+		{%- endfor %}
+		<tr class="grand"><td><b>Debited</b></td>
+		    <td class="num"><b>{{ tex_money((doc.rounded_total or doc.grand_total) | abs) }}</b></td></tr>
+	</table>
+</div>
+
+<p class="muted" style="margin-top:8px">{{ tex_words((doc.rounded_total or doc.grand_total) | abs) }}</p>
+
+<div style="text-align:right;margin-top:34px">For {{ tex_company_name(doc.company) }}<br><br><br>
+	Authorised signatory</div>

@@ -1,0 +1,9 @@
+{#- The glyphs a page draws from JavaScript, rendered once so `K.glyph` can
+    clone them. `_icons.html` stays the only place a glyph is actually drawn —
+    a second copy in JavaScript would drift the day somebody redraws one. -#}
+<template id="icons">
+	{%- for glyph in ["cash", "card", "upi", "wallet", "emi", "other",
+	                  "trash", "pencil", "camera"] %}
+	<i data-ico="{{ glyph }}">{% set icon = glyph %}{% include "a3_tex/www/tex/_icons.html" %}</i>
+	{%- endfor %}
+</template>

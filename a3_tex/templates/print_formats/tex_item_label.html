@@ -1,0 +1,37 @@
+{#- A single item's hang tags, 50mm x 25mm, as many as asked for.
+
+    The sticker is how the garment is sold: the counter scans it rather than
+    searching. So the barcode is the biggest thing on it, and everything else is
+    what a customer or a shop assistant reads at arm's length.
+-#}
+{%- set copies = (frappe.form_dict.get("_copies") | int) or 1 -%}
+{%- set item = frappe.get_doc("Item", doc.name) -%}
+{%- set code = frappe.db.get_value("Item Barcode",
+        {"parent": doc.name, "parenttype": "Item"}, "barcode") or doc.name -%}
+
+<div class="tex-labels">
+{%- for _ in range(copies) %}
+	<div class="tex-label">
+		{%- if item.brand %}<div class="lb-brand">{{ item.brand }}</div>{% endif %}
+		<div class="lb-name">{{ item.item_name }}</div>
+		<div class="lb-meta">
+			{%- set bits = [] -%}
+			{%- if item.tex_size %}{% set _ = bits.append(item.tex_size) %}{% endif -%}
+			{%- if item.tex_colour %}{% set _ = bits.append(item.tex_colour) %}{% endif -%}
+			{%- if item.tex_item_kind == "Fabric" and item.tex_width_inch -%}
+				{% set _ = bits.append(item.tex_width_inch | round(0) | int ~ '"') %}
+			{%- endif -%}
+			{%- if item.tex_gsm %}{% set _ = bits.append(item.tex_gsm ~ " GSM") %}{% endif -%}
+			{{ bits | join(" · ") }}
+		</div>
+		{%- if item.tex_composition %}
+		<div class="lb-comp">{{ item.tex_composition }}</div>
+		{%- endif %}
+		<img class="lb-code" src="{{ tex_barcode(code, 10) }}">
+		<div class="lb-sku">{{ code }}</div>
+		{%- if item.tex_mrp %}
+		<div class="lb-mrp">MRP {{ tex_money(item.tex_mrp) }}</div>
+		{%- endif %}
+	</div>
+{%- endfor %}
+</div>

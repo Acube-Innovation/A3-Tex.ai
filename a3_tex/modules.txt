@@ -1,0 +1,7 @@
+A3 Tex Retail
+A3 Tex Counter
+A3 Tex Purchase
+A3 Tex Catalogue
+A3 Tex Inventory
+A3 Tex Operations
+A3 Tex Dashboard

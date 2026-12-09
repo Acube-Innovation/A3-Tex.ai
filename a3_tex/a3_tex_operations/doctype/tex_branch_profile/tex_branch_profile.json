@@ -1,0 +1,345 @@
+{
+ "actions": [],
+ "creation": "2026-09-09 09:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "branch",
+  "branch_code",
+  "is_head_office",
+  "is_active",
+  "col_break_1",
+  "company",
+  "cost_center",
+  "letter_head",
+  "address_section",
+  "address",
+  "gstin",
+  "state_code",
+  "col_break_2",
+  "contact_no",
+  "branch_email",
+  "stock_section",
+  "default_warehouse",
+  "return_warehouse",
+  "col_break_3",
+  "damaged_warehouse",
+  "alteration_warehouse",
+  "transit_warehouse",
+  "selling_section",
+  "default_counter",
+  "default_price_list",
+  "buying_price_list",
+  "col_break_4",
+  "default_income_account",
+  "sales_cost_center",
+  "loyalty_program",
+  "people_section",
+  "branch_manager",
+  "col_break_5",
+  "cash_supervisor",
+  "hours_section",
+  "working_hours_from",
+  "working_hours_to",
+  "weekly_off",
+  "holiday_list",
+  "col_break_6",
+  "monthly_sales_target",
+  "daily_footfall_target"
+ ],
+ "fields": [
+  {
+   "fieldname": "branch",
+   "fieldtype": "Link",
+   "label": "Shop",
+   "options": "Branch",
+   "reqd": 1,
+   "unique": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "branch_code",
+   "fieldtype": "Data",
+   "label": "Shop Code",
+   "reqd": 1,
+   "in_list_view": 1,
+   "description": "Short code used in document numbering, e.g. KCH."
+  },
+  {
+   "fieldname": "is_head_office",
+   "fieldtype": "Check",
+   "label": "Is Head Office"
+  },
+  {
+   "fieldname": "is_active",
+   "fieldtype": "Check",
+   "label": "Active",
+   "default": "1",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "col_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1
+  },
+  {
+   "fieldname": "cost_center",
+   "fieldtype": "Link",
+   "label": "Cost Center",
+   "options": "Cost Center"
+  },
+  {
+   "fieldname": "letter_head",
+   "fieldtype": "Link",
+   "label": "Letter Head",
+   "options": "Letter Head"
+  },
+  {
+   "fieldname": "address_section",
+   "fieldtype": "Section Break",
+   "label": "Address & GST"
+  },
+  {
+   "fieldname": "address",
+   "fieldtype": "Small Text",
+   "label": "Address"
+  },
+  {
+   "fieldname": "gstin",
+   "fieldtype": "Data",
+   "label": "GSTIN"
+  },
+  {
+   "fieldname": "state_code",
+   "fieldtype": "Data",
+   "label": "State Code"
+  },
+  {
+   "fieldname": "col_break_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "contact_no",
+   "fieldtype": "Data",
+   "label": "Phone",
+   "options": "Phone"
+  },
+  {
+   "fieldname": "branch_email",
+   "fieldtype": "Data",
+   "label": "Email",
+   "options": "Email"
+  },
+  {
+   "fieldname": "stock_section",
+   "fieldtype": "Section Break",
+   "label": "Warehouses"
+  },
+  {
+   "fieldname": "default_warehouse",
+   "fieldtype": "Link",
+   "label": "Selling Shelf",
+   "options": "Warehouse",
+   "description": "Where saleable stock sits. The POS sells from here."
+  },
+  {
+   "fieldname": "return_warehouse",
+   "fieldtype": "Link",
+   "label": "Returns Come Back To",
+   "options": "Warehouse",
+   "description": "Usually the same as the selling shelf \u2014 an unworn shirt goes straight back."
+  },
+  {
+   "fieldname": "col_break_3",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "damaged_warehouse",
+   "fieldtype": "Link",
+   "label": "Damaged",
+   "options": "Warehouse"
+  },
+  {
+   "fieldname": "alteration_warehouse",
+   "fieldtype": "Link",
+   "label": "With the Tailor",
+   "options": "Warehouse"
+  },
+  {
+   "fieldname": "transit_warehouse",
+   "fieldtype": "Link",
+   "label": "In Transit",
+   "options": "Warehouse"
+  },
+  {
+   "fieldname": "selling_section",
+   "fieldtype": "Section Break",
+   "label": "Selling"
+  },
+  {
+   "fieldname": "default_counter",
+   "fieldtype": "Link",
+   "label": "Default Counter",
+   "options": "POS Profile",
+   "description": "For a one-till shop, so the cashier is not asked which counter."
+  },
+  {
+   "fieldname": "default_price_list",
+   "fieldtype": "Link",
+   "label": "Selling Price List",
+   "options": "Price List"
+  },
+  {
+   "fieldname": "buying_price_list",
+   "fieldtype": "Link",
+   "label": "Buying Price List",
+   "options": "Price List"
+  },
+  {
+   "fieldname": "col_break_4",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "default_income_account",
+   "fieldtype": "Link",
+   "label": "Income Account",
+   "options": "Account"
+  },
+  {
+   "fieldname": "sales_cost_center",
+   "fieldtype": "Link",
+   "label": "Sales Cost Center",
+   "options": "Cost Center"
+  },
+  {
+   "fieldname": "loyalty_program",
+   "fieldtype": "Link",
+   "label": "Loyalty Programme",
+   "options": "Loyalty Program"
+  },
+  {
+   "fieldname": "people_section",
+   "fieldtype": "Section Break",
+   "label": "People"
+  },
+  {
+   "fieldname": "branch_manager",
+   "fieldtype": "Link",
+   "label": "Shop Manager",
+   "options": "Employee"
+  },
+  {
+   "fieldname": "col_break_5",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "cash_supervisor",
+   "fieldtype": "Link",
+   "label": "Cash Supervisor",
+   "options": "Employee",
+   "description": "Who signs off a till that does not balance."
+  },
+  {
+   "fieldname": "hours_section",
+   "fieldtype": "Section Break",
+   "label": "Hours & Targets"
+  },
+  {
+   "fieldname": "working_hours_from",
+   "fieldtype": "Time",
+   "label": "Opens"
+  },
+  {
+   "fieldname": "working_hours_to",
+   "fieldtype": "Time",
+   "label": "Closes"
+  },
+  {
+   "fieldname": "weekly_off",
+   "fieldtype": "Select",
+   "label": "Weekly Off",
+   "options": "\nSunday\nMonday\nTuesday\nWednesday\nThursday\nFriday\nSaturday"
+  },
+  {
+   "fieldname": "holiday_list",
+   "fieldtype": "Link",
+   "label": "Holiday List",
+   "options": "Holiday List"
+  },
+  {
+   "fieldname": "col_break_6",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "monthly_sales_target",
+   "fieldtype": "Currency",
+   "label": "Monthly Sales Target"
+  },
+  {
+   "fieldname": "daily_footfall_target",
+   "fieldtype": "Int",
+   "label": "Daily Footfall Target"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2026-09-09 09:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "A3 Tex Operations",
+ "name": "Tex Branch Profile",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1
+  },
+  {
+   "role": "A3 Tex Admin",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1
+  },
+  {
+   "role": "Tex Branch Manager",
+   "read": 1
+  },
+  {
+   "role": "Tex Accounts",
+   "read": 1
+  },
+  {
+   "role": "Tex Cashier",
+   "read": 1
+  },
+  {
+   "role": "Tex Salesperson",
+   "read": 1
+  },
+  {
+   "role": "Tex Purchase Officer",
+   "read": 1
+  },
+  {
+   "role": "Tex Store Keeper",
+   "read": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1,
+ "autoname": "field:branch",
+ "allow_rename": 1,
+ "title_field": "branch"
+}

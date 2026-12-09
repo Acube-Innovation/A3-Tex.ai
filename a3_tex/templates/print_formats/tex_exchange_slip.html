@@ -1,0 +1,81 @@
+{#- The slip for a swap: what came back, what went out, and who owes whom.
+
+    Printed off the *new* bill, because that is the one the customer walks away
+    with. The return it settles against is named on it, so the pair can be found
+    again from either end.
+-#}
+{%- set shop = tex_branch_profile(doc.branch) -%}
+{%- set back = frappe.get_doc("Sales Invoice", doc.tex_exchange_of) if doc.tex_exchange_of else none -%}
+
+<div class="hdr">
+	<div style="font-weight:bold;font-size:10pt">{{ tex_company_name(doc.company) }}</div>
+	{%- if shop.address %}<div>{{ shop.address }}</div>{% endif %}
+	{%- if shop.gstin %}<div>GSTIN {{ shop.gstin }}</div>{% endif %}
+	<div class="rule"></div>
+	<div style="font-weight:bold">EXCHANGE</div>
+</div>
+
+<table>
+	<tr><td>{{ doc.name }}</td>
+	    <td class="num">{{ tex_posted_at(doc) }}</td></tr>
+	<tr><td>{{ doc.customer_name }}</td>
+	    <td class="num">{{ tex_counter_code(doc.tex_counter) }}</td></tr>
+</table>
+
+{%- if back %}
+<div class="rule"></div>
+<div><b>Taken back</b> ({{ back.name }})</div>
+<table>
+	{%- for row in back.items %}
+	<tr>
+		<td>{{ row.item_name }}
+			{%- if row.tex_size or row.tex_colour %}
+			<b>{{ [row.tex_size, row.tex_colour] | select | join(" / ") }}</b>{% endif %}
+			<br>&nbsp;&nbsp;{{ tex_qty(row.qty | abs, row.uom) }} &times; {{ tex_money(row.rate) }}</td>
+		<td class="num">{{ tex_money(row.amount | abs) }}</td>
+	</tr>
+	{%- endfor %}
+	<tr><td><b>Credit</b></td>
+	    <td class="num"><b>{{ tex_money((back.rounded_total or back.grand_total) | abs) }}</b></td></tr>
+</table>
+{%- endif %}
+
+<div class="rule"></div>
+<div><b>Taken away</b></div>
+<table>
+	{%- for row in doc.items %}
+	<tr>
+		<td>{{ row.item_name }}
+			{%- if row.tex_size or row.tex_colour %}
+			<b>{{ [row.tex_size, row.tex_colour] | select | join(" / ") }}</b>{% endif %}
+			<br>&nbsp;&nbsp;{{ tex_qty(row.qty, row.uom) }} &times; {{ tex_money(row.rate) }}</td>
+		<td class="num">{{ tex_money(row.amount) }}</td>
+	</tr>
+	{%- endfor %}
+	{%- for band in tex_rate_summary(doc) %}
+	<tr><td>GST {{ band.rate }}%</td><td class="num">{{ tex_money(band.total) }}</td></tr>
+	{%- endfor %}
+	<tr><td><b>New bill</b></td>
+	    <td class="num"><b>{{ tex_money(doc.rounded_total or doc.grand_total) }}</b></td></tr>
+</table>
+
+<div class="rule"></div>
+<table>
+	{%- set credit = ((back.rounded_total or back.grand_total) | abs) if back else 0 -%}
+	{%- set owed = doc.rounded_total or doc.grand_total -%}
+	{%- if owed > credit %}
+	<tr><td><b>Paid the difference</b></td>
+	    <td class="num"><b>{{ tex_money(owed - credit) }}</b></td></tr>
+	{%- elif credit > owed %}
+	<tr><td><b>Refunded</b></td>
+	    <td class="num"><b>{{ tex_money(credit - owed) }}</b></td></tr>
+	{%- else %}
+	<tr><td colspan="2"><b>Straight swap — nothing owed either way</b></td></tr>
+	{%- endif %}
+</table>
+
+<div class="rule"></div>
+<div class="hdr">
+	<div>Exchange within {{ tex_setting("exchange_window_days", 15) }} days with this slip.</div>
+	<div style="margin-top:4px">Thank you</div>
+</div>

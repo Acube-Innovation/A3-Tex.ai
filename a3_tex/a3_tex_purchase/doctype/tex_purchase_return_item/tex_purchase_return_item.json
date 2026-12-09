@@ -1,0 +1,153 @@
+{
+ "actions": [],
+ "creation": "2026-09-09 09:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "item_code",
+  "item_name",
+  "tex_size",
+  "tex_colour",
+  "warehouse",
+  "batch_no",
+  "original_qty",
+  "already_returned_qty",
+  "qty",
+  "uom",
+  "conversion_factor",
+  "rate",
+  "amount",
+  "item_tax_template",
+  "original_row_name",
+  "line_reason"
+ ],
+ "fields": [
+  {
+   "fieldname": "item_code",
+   "fieldtype": "Link",
+   "label": "Item",
+   "options": "Item",
+   "reqd": 1,
+   "in_list_view": 1,
+   "columns": 2
+  },
+  {
+   "fieldname": "item_name",
+   "fieldtype": "Data",
+   "label": "Name",
+   "read_only": 1
+  },
+  {
+   "fieldname": "tex_size",
+   "fieldtype": "Data",
+   "label": "Size",
+   "read_only": 1,
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "tex_colour",
+   "fieldtype": "Data",
+   "label": "Colour",
+   "read_only": 1,
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "warehouse",
+   "fieldtype": "Link",
+   "label": "From",
+   "options": "Warehouse",
+   "reqd": 1
+  },
+  {
+   "fieldname": "batch_no",
+   "fieldtype": "Link",
+   "label": "Lot",
+   "options": "Batch"
+  },
+  {
+   "fieldname": "original_qty",
+   "fieldtype": "Float",
+   "label": "Bought",
+   "read_only": 1,
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "already_returned_qty",
+   "fieldtype": "Float",
+   "label": "Already Back",
+   "read_only": 1,
+   "description": "What ERPNext has already netted off. The ceiling, made visible."
+  },
+  {
+   "fieldname": "qty",
+   "fieldtype": "Float",
+   "label": "Going Back",
+   "reqd": 1,
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "uom",
+   "fieldtype": "Link",
+   "label": "UOM",
+   "options": "UOM"
+  },
+  {
+   "fieldname": "conversion_factor",
+   "fieldtype": "Float",
+   "label": "Factor",
+   "default": "1"
+  },
+  {
+   "fieldname": "rate",
+   "fieldtype": "Currency",
+   "label": "Rate",
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "amount",
+   "fieldtype": "Currency",
+   "label": "Amount",
+   "read_only": 1,
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "item_tax_template",
+   "fieldtype": "Link",
+   "label": "Tax Template",
+   "options": "Item Tax Template"
+  },
+  {
+   "fieldname": "original_row_name",
+   "fieldtype": "Data",
+   "label": "Source Row",
+   "hidden": 1,
+   "print_hide": 1,
+   "description": "The line on the supplier's document, so the return trims to exactly it."
+  },
+  {
+   "fieldname": "line_reason",
+   "fieldtype": "Select",
+   "label": "Reason",
+   "options": "\nDamaged in Transit\nShort Supply\nWrong Size or Colour\nQuality Rejection\nExcess Supply\nRate Difference"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2026-09-09 09:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "A3 Tex Purchase",
+ "name": "Tex Purchase Return Item",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "istable": 1
+}

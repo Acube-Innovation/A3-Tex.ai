@@ -1,0 +1,139 @@
+{#- Goods received: what was ordered, what turned up, and what it will sell for.
+
+    Lines are grouped by style with the sizes across, because that is how the
+    delivery is physically counted — a stack of the same kurta in four sizes,
+    not eighteen separate things.
+-#}
+{%- set shop = tex_branch_profile(doc.branch) -%}
+{%- set is_bill = doc.doctype == "Purchase Invoice" -%}
+{%- set is_return = doc.get("is_return") -%}
+
+{%- set grouped = tex_style_runs(doc) -%}
+
+<div style="display:flex;justify-content:space-between;align-items:flex-start">
+	<div>
+		<div style="font-size:13pt;font-weight:bold">{{ tex_company_name(doc.company) }}</div>
+		{%- if shop.address %}<div class="muted">{{ shop.address }}</div>{% endif %}
+		{%- if shop.gstin %}<div class="muted">GSTIN {{ shop.gstin }}</div>{% endif %}
+	</div>
+	<div style="text-align:right">
+		<div style="font-size:12pt;font-weight:bold">
+			{%- if is_return %}DEBIT NOTE
+			{%- elif is_bill %}PURCHASE BILL
+			{%- else %}GOODS RECEIVED{% endif -%}
+		</div>
+		<div>{{ doc.name }}</div>
+		<div class="muted">{{ frappe.utils.formatdate(doc.posting_date, "dd MMM yyyy") }}</div>
+	</div>
+</div>
+
+<table style="margin-top:14px">
+	<tr>
+		<td style="width:50%">
+			<b>From</b><br>{{ doc.supplier_name }}
+			{%- if doc.get("supplier_gstin") %}<br>GSTIN {{ doc.supplier_gstin }}{% endif %}
+		</td>
+		<td>
+			{%- if doc.get("bill_no") %}<b>Their bill</b><br>{{ doc.bill_no }}
+			{%- if doc.get("bill_date") %} · {{ frappe.utils.formatdate(doc.bill_date, "dd MMM yyyy") }}{% endif %}
+			{%- endif %}
+			{%- if doc.get("set_warehouse") %}<br><b>Into</b> {{ doc.set_warehouse }}{% endif %}
+			{%- if is_return and doc.get("tex_return_reason") %}
+			<br><b>Reason</b> {{ doc.tex_return_reason }}{% endif %}
+		</td>
+	</tr>
+</table>
+
+{%- for style in grouped.styles %}
+<div style="margin-top:14px">
+	<b>{{ style.item_name }}</b>
+	<span class="muted">{{ [style.style_code, style.brand, style.hsn]
+		| select | join(" · ") }}</span>
+</div>
+<table>
+	<thead>
+		<tr>
+			<th>Colour</th>
+			{%- for size in style.sizes %}<th class="num">{{ size }}</th>{% endfor %}
+			<th class="num">Pieces</th><th class="num">Rate</th>
+			<th class="num">MRP</th><th class="num">Sells at</th><th class="num">Amount</th>
+		</tr>
+	</thead>
+	<tbody>
+	{%- for row in style.rows %}
+		<tr>
+			<td>{{ row.colour or "—" }}</td>
+			{%- for size in style.sizes %}
+			<td class="num">{{ tex_qty(row.cells[size]) if size in row.cells else "—" }}</td>
+			{%- endfor %}
+			<td class="num">{{ tex_qty(row.qty) }}</td>
+			<td class="num">{{ tex_money(row.rate) }}</td>
+			<td class="num">{{ tex_money(row.mrp) if row.mrp else "—" }}</td>
+			<td class="num">{{ tex_money(row.selling) if row.selling else "—" }}</td>
+			<td class="num">{{ tex_money(row.amount) }}</td>
+		</tr>
+	{%- endfor %}
+	</tbody>
+</table>
+{%- endfor %}
+
+{%- if grouped.loose %}
+<table style="margin-top:14px">
+	<thead>
+		<tr><th>Item</th><th>HSN</th><th class="num">Qty</th><th class="num">Rate</th>
+		    <th class="num">MRP</th><th class="num">Sells at</th><th class="num">Amount</th></tr>
+	</thead>
+	<tbody>
+	{%- for row in grouped.loose %}
+		<tr>
+			<td>{{ row.item_name }}<div class="muted">{{ row.item_code }}</div></td>
+			<td>{{ row.get("gst_hsn_code") or "" }}</td>
+			<td class="num">{{ tex_qty(row.qty, row.uom) }}</td>
+			<td class="num">{{ tex_money(row.rate) }}</td>
+			<td class="num">{{ tex_money(row.tex_mrp) if row.tex_mrp else "—" }}</td>
+			<td class="num">{{ tex_money(row.tex_selling_rate) if row.tex_selling_rate else "—" }}</td>
+			<td class="num">{{ tex_money(row.amount) }}</td>
+		</tr>
+	{%- endfor %}
+	</tbody>
+</table>
+{%- endif %}
+
+<div style="display:flex;justify-content:space-between;margin-top:14px;gap:20px">
+	<div style="flex:1">
+		{%- set bands = tex_rate_summary(doc) %}
+		{%- if bands %}
+		<b>GST by rate</b>
+		<table style="margin-top:4px">
+			<thead><tr><th class="num">Rate</th><th class="num">Taxable</th>
+			           <th class="num">Tax</th></tr></thead>
+			<tbody>
+			{%- for band in bands %}
+				<tr><td class="num">{{ band.rate }}%</td>
+				    <td class="num">{{ tex_money(band.taxable) }}</td>
+				    <td class="num">{{ tex_money(band.total) }}</td></tr>
+			{%- endfor %}
+			</tbody>
+		</table>
+		{%- endif %}
+	</div>
+
+	<table class="totals" style="width:250px">
+		<tr><td>Pieces</td><td class="num">{{ tex_qty(doc.total_qty) }}</td></tr>
+		<tr><td>Net</td><td class="num">{{ tex_money(doc.net_total) }}</td></tr>
+		{%- for tax in doc.taxes %}
+		<tr><td>{{ tax.description }}</td><td class="num">{{ tex_money(tax.tax_amount) }}</td></tr>
+		{%- endfor %}
+		<tr class="grand"><td><b>Total</b></td>
+		    <td class="num"><b>{{ tex_money(doc.rounded_total or doc.grand_total) }}</b></td></tr>
+	</table>
+</div>
+
+<p class="muted" style="margin-top:8px">{{ tex_words((doc.rounded_total or doc.grand_total) | abs) }}</p>
+
+<div style="display:flex;justify-content:space-between;margin-top:34px">
+	<div>Received by<br><br>______________________</div>
+	<div>Checked by<br><br>______________________</div>
+	<div style="text-align:center">For {{ tex_company_name(doc.company) }}<br><br><br>
+		Authorised signatory</div>
+</div>

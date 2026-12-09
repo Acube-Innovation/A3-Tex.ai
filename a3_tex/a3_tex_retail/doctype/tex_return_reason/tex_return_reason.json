@@ -1,0 +1,101 @@
+{
+ "actions": [],
+ "creation": "2026-09-09 09:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "reason",
+  "is_active",
+  "requires_remarks",
+  "col_break_1",
+  "routes_to_damaged",
+  "blocks_cash_refund",
+  "description"
+ ],
+ "fields": [
+  {
+   "fieldname": "reason",
+   "fieldtype": "Data",
+   "label": "Reason",
+   "reqd": 1,
+   "unique": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "is_active",
+   "fieldtype": "Check",
+   "label": "Active",
+   "default": "1",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "requires_remarks",
+   "fieldtype": "Check",
+   "label": "Needs a Note",
+   "description": "The counter must type what happened."
+  },
+  {
+   "fieldname": "col_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "routes_to_damaged",
+   "fieldtype": "Check",
+   "label": "Goes to the Damaged Shelf",
+   "description": "This piece cannot be sold again, so it does not go back on the rack."
+  },
+  {
+   "fieldname": "blocks_cash_refund",
+   "fieldtype": "Check",
+   "label": "No Cash Refund"
+  },
+  {
+   "fieldname": "description",
+   "fieldtype": "Small Text",
+   "label": "Notes"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2026-09-09 09:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "A3 Tex Retail",
+ "name": "Tex Return Reason",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1
+  },
+  {
+   "role": "A3 Tex Admin",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1
+  },
+  {
+   "role": "Tex Branch Manager",
+   "read": 1
+  },
+  {
+   "role": "Tex Cashier",
+   "read": 1
+  },
+  {
+   "role": "Tex Salesperson",
+   "read": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1,
+ "autoname": "field:reason",
+ "allow_rename": 1,
+ "title_field": "reason"
+}

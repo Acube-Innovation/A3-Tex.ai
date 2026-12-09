@@ -1,0 +1,85 @@
+{#- What is going back to the supplier, and why.
+
+    This travels with the goods. The reason is the biggest thing on it after the
+    items, because it is the thing the supplier's warehouse will argue about.
+-#}
+{%- set shop = tex_branch_profile(doc.branch) -%}
+
+<div style="display:flex;justify-content:space-between;align-items:flex-start">
+	<div>
+		<div style="font-size:13pt;font-weight:bold">{{ tex_company_name(doc.company) }}</div>
+		{%- if shop.address %}<div class="muted">{{ shop.address }}</div>{% endif %}
+		{%- if shop.gstin %}<div class="muted">GSTIN {{ shop.gstin }}</div>{% endif %}
+	</div>
+	<div style="text-align:right">
+		<div style="font-size:12pt;font-weight:bold">GOODS RETURN NOTE</div>
+		<div>{{ doc.name }}</div>
+		<div class="muted">{{ frappe.utils.formatdate(doc.posting_date, "dd MMM yyyy") }}</div>
+	</div>
+</div>
+
+<table style="margin-top:14px">
+	<tr>
+		<td style="width:50%">
+			<b>Back to</b><br>{{ doc.supplier_name }}
+		</td>
+		<td>
+			<b>Against</b><br>{{ doc.return_against }}
+			{%- if doc.original_bill_no %}<br>Their bill {{ doc.original_bill_no }}{% endif %}
+			{%- if doc.original_date %} · {{ frappe.utils.formatdate(doc.original_date, "dd MMM yyyy") }}{% endif %}
+		</td>
+	</tr>
+</table>
+
+<div style="margin-top:14px;padding:8px 10px;background:#f4f4f4;border-left:3px solid #999">
+	<b>{{ doc.reason }}</b>
+	{%- if doc.remarks %}<div>{{ doc.remarks }}</div>{% endif %}
+</div>
+
+<table style="margin-top:12px">
+	<thead>
+		<tr>
+			<th>Item</th><th>Size / Colour</th><th>Lot</th>
+			<th class="num">Bought</th><th class="num">Going back</th>
+			<th class="num">Rate</th><th class="num">Amount</th>
+		</tr>
+	</thead>
+	<tbody>
+	{%- for row in doc.items %}
+		<tr>
+			<td>{{ row.item_name }}<div class="muted">{{ row.item_code }}</div></td>
+			<td>{{ [row.tex_size, row.tex_colour] | select | join(" / ") }}</td>
+			<td>{{ row.batch_no or "—" }}</td>
+			<td class="num">{{ tex_qty(row.original_qty) }}</td>
+			<td class="num"><b>{{ tex_qty(row.qty, row.uom) }}</b></td>
+			<td class="num">{{ tex_money(row.rate) }}</td>
+			<td class="num">{{ tex_money(row.amount) }}</td>
+		</tr>
+	{%- endfor %}
+	</tbody>
+	<tfoot>
+		<tr><td colspan="4"></td>
+		    <td class="num"><b>{{ tex_qty(doc.total_qty) }}</b></td>
+		    <td></td>
+		    <td class="num"><b>{{ tex_money(doc.grand_total) }}</b></td></tr>
+	</tfoot>
+</table>
+
+{%- if doc.transporter or doc.lr_number %}
+<p class="muted" style="margin-top:8px">
+	Sent by {{ doc.transporter or "—" }}
+	{%- if doc.lr_number %} · LR {{ doc.lr_number }}{% endif %}
+	{%- if doc.lr_date %} · {{ frappe.utils.formatdate(doc.lr_date, "dd MMM yyyy") }}{% endif %}
+</p>
+{%- endif %}
+
+{%- if doc.debit_note or doc.return_receipt %}
+<p class="muted">Raised as
+	{{ [doc.return_receipt, doc.debit_note] | select | join(" and ") }}.</p>
+{%- endif %}
+
+<div style="display:flex;justify-content:space-between;margin-top:34px">
+	<div>Sent by<br><br>______________________<br>
+		{{ frappe.db.get_value("Employee", doc.authorised_by, "employee_name") or "" }}</div>
+	<div>Received by<br><br>______________________<br>{{ doc.supplier_name }}</div>
+</div>

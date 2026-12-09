@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="robots" content="noindex">
+	<title>{{ app_name }}</title>
+	<link rel="stylesheet" href="/assets/a3_tex/css/a3_tex.css?v={{ asset_v }}">
+</head>
+<body class="gate-body">
+
+<main class="gate">
+	<div class="gate-card">
+		<div class="gate-brand">{% include "a3_tex/www/tex/_mark.html" %}</div>
+
+		{% if signed_out %}
+		<div class="gate-note">{{ _("You are signed out.") }}</div>
+		{% endif %}
+
+		<h1>{{ company }}</h1>
+		<p class="gate-sub">{{ _("Counter, stock and buying, in one place.") }}</p>
+
+		<a class="btn btn-primary btn-block" href="/tex/login">{{ _("Sign in") }}</a>
+	</div>
+</main>
+
+</body>
+</html>
