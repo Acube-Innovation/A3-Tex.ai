@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+	<meta name="csrf-token" content="{{ csrf_token }}">
+	<meta name="a3-login" content="/texmobile/login">
+	<meta name="robots" content="noindex">
+	{% include "a3_tex/www/texmobile/_pwa.html" %}
+	<title>{{ _("Customers") }} · {{ me.branch }} · {{ app_name }}</title>
+	<link rel="stylesheet" href="/assets/a3_tex/css/a3_tex.css?v={{ asset_v }}">
+	<link rel="stylesheet" href="/assets/a3_tex/css/texmobile.css?v={{ asset_v }}">
+	<script src="/assets/a3_tex/js/a3_tex.js?v={{ asset_v }}" defer></script>
+	<script src="/assets/a3_tex/js/a3_kit.js?v={{ asset_v }}" defer></script>
+	<script src="/assets/a3_tex/js/texmobile.js?v={{ asset_v }}" defer></script>
+	<script src="/assets/a3_tex/js/texmobile_home.js?v={{ asset_v }}" defer></script>
+</head>
+<body class="tm-body">
+<div class="tm-app">
+	<header class="tm-bar">
+		<a class="tm-brand" href="/texmobile/home">{% include "a3_tex/www/tex/_mark.html" %}</a>
+		<div class="tm-bar-title">
+			<h1>{{ _("Customers") }}</h1>
+			<p id="clock">{{ me.branch }}</p>
+		</div>
+		{% include "a3_tex/www/texmobile/_bar.html" %}
+	</header>
+
+	<main class="tm-page" id="page">
+		<section class="tm-hero">
+			<button class="tm-cta" id="new-customer" type="button">
+				<span class="tm-cta-ico">{% set icon = "user" %}{% include "a3_tex/www/tex/_icons.html" %}</span>
+				<span class="tm-cta-words">
+					<strong>{{ _("New customer") }}</strong>
+					<span>{{ _("Name and mobile, then start picking") }}</span>
+				</span>
+			</button>
+			<button class="tm-cta tm-cta-blue" id="scan-any" type="button">
+				<span class="tm-cta-ico">{% set icon = "barcode" %}{% include "a3_tex/www/tex/_icons.html" %}</span>
+				<span class="tm-cta-words">
+					<strong>{{ _("Scan") }}</strong>
+					<span>{{ _("A tag's price, or a customer's QR") }}</span>
+				</span>
+			</button>
+			<a class="tm-cta tm-cta-plain" href="/texmobile/lookup">
+				<span class="tm-cta-ico">{% set icon = "search" %}{% include "a3_tex/www/tex/_icons.html" %}</span>
+				<span class="tm-cta-words">
+					<strong>{{ _("Price check") }}</strong>
+					<span>{{ _("Sizes, stock, other shops") }}</span>
+				</span>
+			</a>
+		</section>
+
+		<section class="ctiles tm-kpis" id="kpis">
+			<div class="ctile"><div class="label">{{ _("My customers today") }}</div><div class="value">…</div></div>
+			<div class="ctile"><div class="label">{{ _("Billed") }}</div><div class="value">…</div></div>
+			<div class="ctile"><div class="label">{{ _("Conversion") }}</div><div class="value">…</div></div>
+			<div class="ctile"><div class="label">{{ _("Sold today") }}</div><div class="value">…</div></div>
+			<div class="ctile"><div class="label">{{ _("On the floor now") }}</div><div class="value">…</div></div>
+		</section>
+
+		<div class="tm-columns">
+			<section class="panel tm-list-panel">
+				<div class="panel-head">
+					<div class="tm-tabs" id="views" role="tablist">
+						<button type="button" data-view="active" class="is-on">{{ _("Active") }}
+							<span class="chip" id="n-active">0</span></button>
+						<button type="button" data-view="billed">{{ _("Billed") }}</button>
+						<button type="button" data-view="lost">{{ _("Didn't buy") }}</button>
+						<button type="button" data-view="all">{{ _("All") }}</button>
+					</div>
+					<div class="tm-list-tools">
+						<div class="tm-seg" id="scope">
+							<button type="button" data-mine="1" class="is-on">{{ _("Mine") }}</button>
+							<button type="button" data-mine="0">{{ _("Whole shop") }}</button>
+						</div>
+						<input type="search" id="find" placeholder="{{ _('Name, mobile or #token') }}"
+						       autocomplete="off" enterkeyhint="search">
+						<input type="date" id="day" aria-label="{{ _('Day') }}" hidden>
+					</div>
+				</div>
+				<div class="tm-cards" id="cards"><div class="loading">{{ _("Loading…") }}</div></div>
+				<div class="tm-pager" id="pager"></div>
+			</section>
+
+			<aside class="panel tm-board">
+				<div class="panel-head">
+					<div><h2>{{ _("Today on the floor") }}</h2>
+						<div class="sub">{{ _("Billed value, then customers billed") }}</div></div>
+				</div>
+				<div class="panel-body flush" id="board"><div class="loading">{{ _("Loading…") }}</div></div>
+			</aside>
+		</div>
+	</main>
+
+	{% include "a3_tex/www/texmobile/_glyphs.html" %}
+</div>
+</body>
+</html>

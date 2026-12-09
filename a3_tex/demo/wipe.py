@@ -24,6 +24,8 @@ def run(confirm: bool = False):
 	for doctype, filters in (
 		("Tex Counter Closing", {"branch": BRANCH}),
 		("Sales Invoice", {"company": COMPANY}),
+		# After the bills: cancelling one hands its floor customer back first.
+		("Tex Sales Session", {"branch": BRANCH}),
 		("POS Opening Entry", {"company": COMPANY}),
 		("Tex Purchase Return", {"branch": BRANCH}),
 		("Purchase Invoice", {"company": COMPANY}),

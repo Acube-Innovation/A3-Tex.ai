@@ -118,12 +118,17 @@
 		return node;
 	}
 
-	/* An error is shown, never swallowed. A signed-out session goes to the door. */
+	/* An error is shown, never swallowed. A signed-out session goes to the door —
+	 * this app's door, which a page names in `<meta name="a3-login">`: the floor
+	 * tablet has its own, and sending a salesperson to the counter's sign-in
+	 * would land them on the wrong app. */
+	var LOGIN = (document.querySelector('meta[name="a3-login"]') || {}).content || "/tex/login";
+
 	function fail(error) {
 		var message = (error && error.message) || "Something went wrong.";
 		if (error && error.signedOut) {
 			toast(message, "bad");
-			setTimeout(function () { window.location.href = "/tex/login"; }, 1200);
+			setTimeout(function () { window.location.href = LOGIN; }, 1200);
 			return;
 		}
 		toast(message, "bad");

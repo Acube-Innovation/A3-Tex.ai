@@ -43,7 +43,21 @@ def search(query: str = "", kind: str = "", item_group: str = "", brand: str = "
 	The grid does that, once a style is picked.
 	"""
 	employee = _me()
-	warehouses = _warehouses(employee.branch, warehouse)
+	return find_styles(employee.branch, query=query, kind=kind, item_group=item_group,
+	                   brand=brand, season=season, in_stock_only=in_stock_only,
+	                   warehouse=warehouse, limit=limit)
+
+
+def find_styles(branch: str, query: str = "", kind: str = "", item_group: str = "",
+                brand: str = "", season: str = "", in_stock_only: int = 0,
+                warehouse: str = "", limit: int = 40) -> list[dict]:
+	"""`search`, for a shop named by the server rather than by the employee record.
+
+	The floor app works at the shop chosen at sign-in, which need not be the
+	salesperson's home shop; the counter always works at home. Both arrive here
+	with the shop already decided — never from the caller.
+	"""
+	warehouses = _warehouses(branch, warehouse)
 
 	# A variant is never a search result — its style stands for it, and thirty
 	# near-identical rows for one shirt is how a counter search stops being used.
@@ -79,7 +93,7 @@ def search(query: str = "", kind: str = "", item_group: str = "", brand: str = "
 		return []
 
 	_attach_stock(rows, warehouses)
-	_attach_rates(rows, employee.branch)
+	_attach_rates(rows, branch)
 
 	if cint(in_stock_only):
 		rows = [row for row in rows if flt(row.get("available")) > 0]
@@ -155,7 +169,11 @@ def variant_grid(template: str, warehouse: str = "") -> dict:
 	"""
 	employee = _me()
 	require_permission("Item", "read")
+	return build_grid(template, employee.branch, warehouse)
 
+
+def build_grid(template: str, branch: str, warehouse: str = "") -> dict:
+	"""`variant_grid`, counted and priced at a shop the server has already decided."""
 	style = frappe.db.get_value(
 		"Item", template,
 		["name", "item_name", "has_variants", "stock_uom", "tex_item_kind",
@@ -174,9 +192,9 @@ def variant_grid(template: str, warehouse: str = "") -> dict:
 		fields=["name", "item_name", "tex_size", "tex_colour", "tex_mrp", "stock_uom"],
 	)
 
-	warehouses = _warehouses(employee.branch, warehouse)
+	warehouses = _warehouses(branch, warehouse)
 	held = _held_by_item([row.name for row in variants], warehouses)
-	rates = _rates_for([row.name for row in variants], employee.branch)
+	rates = _rates_for([row.name for row in variants], branch)
 	barcodes = _barcodes_for([row.name for row in variants])
 
 	cells = {}

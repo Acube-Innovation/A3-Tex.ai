@@ -19,6 +19,7 @@ BRANCH_SCOPED_DOCTYPES = {
 	"Tex Counter Closing": "branch",
 	"Tex Held Bill": "branch",
 	"Tex Purchase Return": "branch",
+	"Tex Sales Session": "branch",
 }
 
 # Head office sees every shop.

@@ -49,6 +49,11 @@ PERMISSION_MATRIX: dict[str, dict[str, str]] = {
 	"Tex Held Bill": {
 		ADMIN: "CRUD", MANAGER: "CRUD", CASHIER: "CRUD", SELLER: "CRUD",
 	},
+	# The floor's basket. A cashier reads it and marks it picked up; only the
+	# floor makes and removes one.
+	"Tex Sales Session": {
+		ADMIN: "CRUD", MANAGER: "CRUD", SELLER: "CRUD", CASHIER: "RU", ACCOUNTS: "R",
+	},
 	"Tex Return Reason": {
 		ADMIN: "CRUD", MANAGER: "R", CASHIER: "R", SELLER: "R",
 	},

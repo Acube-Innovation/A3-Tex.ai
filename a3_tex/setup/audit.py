@@ -31,6 +31,10 @@ GUARDS = {
 	# The returns desks' own gates: `_me()` plus the shop the document belongs to.
 	"_open_return",
 	"_open_invoice",
+	# The floor app's gates: `_me()`, a floor role and the shop chosen at sign-in;
+	# the second adds "this shop's session, by name".
+	"_floor",
+	"_floor_session",
 }
 
 DOCUMENTED_EXCEPTIONS: dict[str, str] = {}

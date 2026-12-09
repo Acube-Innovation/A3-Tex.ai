@@ -10,7 +10,8 @@
 	var el = K.el, $ = K.$, glyph = K.glyph;
 	var boot = null;
 	var cart = { items: [], customer: null, customer_name: null, customer_mobile: null,
-	             discount_percent: 0, discount_amount: 0, held_bill: null, invoice: null };
+	             discount_percent: 0, discount_amount: 0, held_bill: null, invoice: null,
+	             sales_session: null, floor: null };
 
 	/* ---------------------------------------------------------------- boot */
 	function start() {
@@ -18,6 +19,7 @@
 			boot = data;
 			$("#till-chip").textContent = (data.counter_code || "—") + " · " + data.branch;
 			$("#held-count").textContent = data.held_count || 0;
+			paintFloorCount(data.floor_count || 0);
 			search("");
 			drawCart();
 		}).catch(K.fail);
@@ -336,6 +338,8 @@
 			});
 		}
 
+		if (cart.sales_session) releaseFloor();
+
 		if (cart.held_bill) {
 			var hold = cart.held_bill;
 			cart.held_bill = null;
@@ -497,6 +501,7 @@
 					rate
 				]),
 				line.slab_hint ? el("div.line-hint", { text: line.slab_hint }) : null,
+				line.note ? el("div.line-hint", { text: "Note from the floor: " + line.note }) : null,
 				short
 			].filter(Boolean));
 		})));
@@ -662,7 +667,7 @@
 				type: "button",
 				text: "Walk-in Customer - Tap to Add / Find",
 				onclick: customerDialog
-			})]);
+			}), floorTag()].filter(Boolean));
 			return;
 		}
 
@@ -678,7 +683,17 @@
 				"aria-label": "Change who is buying",
 				onclick: customerDialog
 			}, [glyph("pencil") || document.createTextNode("Change")])
-		])]);
+		]), floorTag()].filter(Boolean));
+	}
+
+	/* Whose floor customer this bill is — the salesperson it will be credited to. */
+	function floorTag() {
+		if (!cart.sales_session || !cart.floor) return null;
+		return el("div.party-floor", {}, [
+			el("span.chip", { text: "Floor #" + cart.floor.token }),
+			el("span", { text: "served by " + (cart.floor.salesperson_name || "the floor") }),
+			cart.floor.notes ? el("span", { text: "\u00b7 " + cart.floor.notes.replace(/\n/g, " \u00b7 ") }) : null
+		].filter(Boolean));
 	}
 
 	/* ------------------------------------------------------------ discount */
@@ -972,24 +987,146 @@
 		return {
 			customer: cart.customer,
 			items: cart.items.map(function (line) {
-				return { item_code: line.item_code, qty: line.qty, rate: line.rate,
+				var row = { item_code: line.item_code, qty: line.qty, rate: line.rate,
 					uom: line.uom };
+				if (line.batch_no) row.batch_no = line.batch_no;
+				return row;
 			}),
 			discount_percent: cart.discount_percent,
 			discount_amount: cart.discount_amount,
 			mobile_no: cart.customer_mobile,
 			held_bill: cart.held_bill,
-			invoice: cart.invoice
+			invoice: cart.invoice,
+			sales_session: cart.sales_session,
+			floor: cart.floor
 		};
 	}
 
 	function reset() {
 		cart = { items: [], customer: null, customer_name: null, customer_mobile: null,
-		         discount_percent: 0, discount_amount: 0, held_bill: null, invoice: null };
+		         discount_percent: 0, discount_amount: 0, held_bill: null, invoice: null,
+		         sales_session: null, floor: null };
 		drawCustomer();
 		drawCart();
 		start();
 		$("#search").focus();
+	}
+
+	/* ------------------------------------------------------- from the floor */
+	/* A salesperson on a tablet built the basket; the customer is at the till.
+	 * Picking them here puts every line on this bill exactly as a cashier would
+	 * have rung it up, and the rest — totals, GST, payment — is the counter's
+	 * ordinary path. The bill credits the salesperson who served them. */
+	function paintFloorCount(n) {
+		var chip = $("#floor-count");
+		chip.textContent = n;
+		chip.classList.toggle("chip-accent", n > 0);
+	}
+
+	function floorCount() {
+		A3.call("a3_tex.api.pos.floor_sessions").then(function (rows) {
+			paintFloorCount((rows || []).filter(function (r) { return !r.at_my_till; }).length);
+		}).catch(function () { /* the badge is a convenience, not the record */ });
+	}
+
+	var FLOOR_STATUS = {
+		"Sent to Counter": ["Walking to the till", "st-sent", "is-sent"],
+		"Open": ["Still on the floor", "st-open", ""],
+		"At Counter": ["At a till", "st-counter", "is-counter"]
+	};
+
+	function floorDialog() {
+		A3.call("a3_tex.api.pos.floor_sessions").then(function (rows) {
+			var find = el("input", { type: "search", placeholder: "Token, name or mobile",
+				autocomplete: "off" });
+			var list = el("div.floor-list");
+
+			function draw() {
+				var q = find.value.trim().toLowerCase().replace(/^#/, "");
+				var shown = rows.filter(function (r) {
+					return !q || String(r.token) === q || (r.customer_name || "").toLowerCase().indexOf(q) >= 0
+						|| String(r.mobile_no || "").indexOf(q) >= 0;
+				});
+				if (!shown.length) {
+					K.fill(list, [el("div.empty", {}, [el("p", { text: rows.length
+						? "Nobody matches that." : "Nobody has been sent from the floor yet." })])]);
+					return;
+				}
+				K.fill(list, shown.map(function (row) {
+					var st = FLOOR_STATUS[row.status] || [row.status, "", ""];
+					var where = row.status === "At Counter"
+						? (row.at_my_till ? "On this till" : (row.picked_by_name || "A cashier") + " · "
+							+ (row.counter_code || "another till"))
+						: K.since(row.sent_at || row.opened_at) + " ago";
+					return el("div.floor-row." + (st[2] || "is-open"), {}, [
+						el("span.tok", { text: "#" + row.token }),
+						el("div", {}, [
+							el("div.nm", { text: row.customer_name }),
+							el("div.sub", { text: (row.mobile_no || "") + " · with "
+								+ (row.salesperson_name || "—") }),
+							el("div.floor-st", {}, [el("span.chip." + st[1], { text: st[0] }),
+								el("span.sub", { text: where })])
+						]),
+						el("div.amt", {}, [K.money(row.estimated_total),
+							el("small", { text: row.item_count + " line(s)" })]),
+						el("button.btn.btn-primary.btn-sm", {
+							type: "button",
+							text: row.at_my_till ? "Back on bill" : "Bill this",
+							disabled: !row.item_count,
+							onclick: function () { box.close(); takeFloor(row.name); }
+						})
+					]);
+				}));
+			}
+
+			find.addEventListener("input", draw);
+			var box = K.modal({
+				title: [el("span.chip.chip-accent", { text: "Floor" }), " Customers sent from the floor"],
+				wide: true,
+				body: [
+					el("p.hint", { text: "Baskets the salespeople built on their tablets. Pick one and its "
+						+ "lines, quantities and prices land on this bill — or scan the QR the customer shows." }),
+					el("div.floor-tools", {}, [find]),
+					list
+				]
+			});
+			draw();
+			paintFloorCount(rows.filter(function (r) { return !r.at_my_till; }).length);
+			find.focus();
+		}).catch(K.fail);
+	}
+
+	function takeFloor(name) {
+		if (cart.items.length && cart.sales_session !== name) {
+			K.toast("Finish or hold the bill on screen first, then pick the floor customer.", "bad");
+			return;
+		}
+		A3.call("a3_tex.api.pos.take_floor_session", { sales_session: name }).then(function (data) {
+			cart.items = (data.items || []).map(function (line) {
+				return Object.assign({}, line, { picked: false, by_metre: !!line.by_metre });
+			});
+			cart.customer = data.customer || null;
+			cart.customer_name = data.customer_name || null;
+			cart.customer_mobile = data.mobile_no || null;
+			cart.sales_session = data.sales_session;
+			cart.floor = { token: data.token, salesperson_name: data.salesperson_name, notes: data.notes };
+			cart.discount_percent = 0;
+			cart.discount_amount = 0;
+			drawCustomer();
+			drawCart();
+			floorCount();
+			K.toast("Floor #" + data.token + " · " + data.customer_name + " — "
+				+ cart.items.length + " line(s) on the bill.", "ok");
+		}).catch(K.fail);
+	}
+
+	function releaseFloor() {
+		var name = cart.sales_session;
+		cart.sales_session = null;
+		cart.floor = null;
+		drawCustomer();
+		A3.call("a3_tex.api.pos.release_floor_session", { sales_session: name })
+			.then(floorCount).catch(function () { /* it will show as at a till; re-pick to clear */ });
 	}
 
 	/* ------------------------------------------------------------- holding */
@@ -1034,6 +1171,8 @@
 											cart.discount_percent = data.discount_percent || 0;
 											cart.discount_amount = data.discount_amount || 0;
 											cart.held_bill = data.held_bill;
+											cart.sales_session = data.sales_session || null;
+											cart.floor = data.floor || null;
 											drawCustomer();
 											drawCart();
 											box.close();
@@ -1074,7 +1213,13 @@
 
 		/* A scanner is a keyboard that types fast and ends with Enter. */
 		K.onScan(function (code) {
+			if (/^TEX-SS-/i.test(code)) { takeFloor(code.toUpperCase()); return; }
 			A3.call("a3_tex.api.pos.scan", { code: code }).then(addItem).catch(K.fail);
 		});
+
+		$("#floor").addEventListener("click", floorDialog);
+		setInterval(function () {
+			if (document.visibilityState === "visible") floorCount();
+		}, 25000);
 	});
 })();

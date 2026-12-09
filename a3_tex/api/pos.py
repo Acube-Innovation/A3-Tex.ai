@@ -74,6 +74,7 @@ def bootstrap() -> dict:
 		"warn_on_slab": warns_on_slab_boundary(),
 		"held_count": frappe.db.count("Tex Held Bill",
 		                              {"branch": employee.branch, "status": "Held"}),
+		"floor_count": _floor_count(employee.branch),
 	}
 
 
@@ -416,6 +417,157 @@ def _release_hold(held_bill: str, status: str):
 
 
 # ---------------------------------------------------------------------------
+# Customers from the floor
+# ---------------------------------------------------------------------------
+# A salesperson on a tablet builds the basket (see `api/floor.py`); the counter
+# calls it up here. The cart that comes back is exactly what a cashier would have
+# rung up by hand, so everything after it — totals, GST, payment — is the
+# counter's ordinary path.
+FLOOR_ORDER = {"Sent to Counter": 0, "Open": 1, "At Counter": 2}
+
+
+@frappe.whitelist()
+def floor_sessions() -> list[dict]:
+	"""Every customer still on the floor or at a till in this shop, walking-up first."""
+	employee = _me()
+	require_role("Tex Cashier", "Tex Branch Manager")
+	from a3_tex.a3_tex_retail.doctype.tex_sales_session.tex_sales_session import ACTIVE
+
+	rows = frappe.get_all(
+		"Tex Sales Session",
+		filters={"branch": employee.branch, "status": ["in", list(ACTIVE)]},
+		fields=["name", "token", "status", "customer_name", "mobile_no", "salesperson_name",
+		        "item_count", "total_qty", "estimated_total", "opened_at", "sent_at",
+		        "picked_at", "picked_by_name", "counter", "notes", "modified"],
+		order_by="modified desc", limit=200,
+	)
+	session = _session(required=False)
+	for row in rows:
+		row["counter_code"] = (frappe.db.get_value("POS Profile", row.counter, "tex_counter_code")
+		                       if row.counter else None)
+		row["at_my_till"] = bool(session and row.status == "At Counter"
+		                         and row.counter == session.pos_profile)
+	rows.sort(key=lambda r: (FLOOR_ORDER.get(r.status, 9), -(r.token or 0)))
+	return rows
+
+
+@frappe.whitelist()
+def take_floor_session(sales_session: str) -> dict:
+	"""Put a floor customer's basket on this till.
+
+	The till is the signed-in cashier's open session, as always (rule 7). The
+	customer is found or made from the mobile number now, so the bill is in their
+	name — the floor deliberately makes no Customer for somebody who walks out.
+	"""
+	employee = _me()
+	require_role("Tex Cashier", "Tex Branch Manager")
+	session = _require_session()
+	from a3_tex.a3_tex_retail.doctype.tex_sales_session.tex_sales_session import (
+		ACTIVE, AT_COUNTER, BILLED,
+	)
+
+	doc = _floor_doc(sales_session, employee.branch)
+	if doc.status == BILLED:
+		frappe.throw(_("#{0} was billed on {1}.").format(doc.token, doc.sales_invoice),
+		             title=_("Already billed"))
+	if doc.status not in ACTIVE:
+		frappe.throw(_("#{0} was closed on the floor without a sale. Ask {1} to reopen it.").format(
+			doc.token, doc.salesperson_name or _("the salesperson")), title=_("Not open"))
+	if (doc.status == AT_COUNTER and doc.counter and doc.counter != session.pos_profile
+	        and frappe.db.get_value("POS Opening Entry", doc.pos_opening_entry, "status") == "Open"):
+		frappe.throw(_("{0} already has #{1} on the till at {2}. Ask them to put it back first.")
+		             .format(doc.picked_by_name or _("Another cashier"), doc.token,
+		                     frappe.db.get_value("POS Profile", doc.counter, "tex_counter_code")
+		                     or doc.counter), title=_("At another till"))
+	if not doc.items:
+		frappe.throw(_("Nothing is in #{0}'s basket yet. Ask {1} to add what they picked.").format(
+			doc.token, doc.salesperson_name or _("the salesperson")), title=_("Empty basket"))
+
+	doc.ensure_customer()
+	doc.status = AT_COUNTER
+	doc.picked_at = frappe.utils.now_datetime()
+	doc.picked_by = employee.name if frappe.db.exists("Employee", employee.name) else None
+	doc.picked_by_name = employee.employee_name
+	doc.counter = session.pos_profile
+	doc.pos_opening_entry = session.name
+	doc.flags.ignore_permissions = True
+	doc.save(ignore_permissions=True)
+
+	cart = doc.cart()
+	cart["customer_name"] = frappe.db.get_value("Customer", doc.customer, "customer_name") \
+		or doc.customer_name
+	return cart
+
+
+@frappe.whitelist()
+def release_floor_session(sales_session: str) -> dict:
+	"""Take a floor basket off this till without billing it — back to the list."""
+	employee = _me()
+	from a3_tex.a3_tex_retail.doctype.tex_sales_session.tex_sales_session import AT_COUNTER, SENT
+
+	if not frappe.db.exists("Tex Sales Session", sales_session):
+		return {"sales_session": sales_session, "status": None}
+
+	doc = _floor_doc(sales_session, employee.branch)
+	if doc.status == AT_COUNTER:
+		doc.status = SENT
+		doc.picked_at = None
+		doc.picked_by = None
+		doc.picked_by_name = None
+		doc.counter = None
+		doc.pos_opening_entry = None
+		doc.flags.ignore_permissions = True
+		doc.save(ignore_permissions=True)
+	return {"sales_session": doc.name, "status": doc.status}
+
+
+def _floor_doc(name: str, branch: str):
+	if not name or not frappe.db.exists("Tex Sales Session", name):
+		frappe.throw(_("That floor session is gone — someone may have deleted it."),
+		             frappe.DoesNotExistError)
+	doc = frappe.get_doc("Tex Sales Session", name)
+	if doc.branch != branch:
+		frappe.throw(_("That customer is being served at {0}, not here.").format(doc.branch),
+		             frappe.PermissionError)
+	return doc
+
+
+def _floor_count(branch: str) -> int:
+	from a3_tex.a3_tex_retail.doctype.tex_sales_session.tex_sales_session import ACTIVE
+
+	return frappe.db.count("Tex Sales Session", {"branch": branch, "status": ["in", list(ACTIVE)]})
+
+
+def _floor_for_bill(name: str | None, branch: str):
+	"""The floor session a bill is being rung up for, checked — or nothing.
+
+	A session deleted on the floor while its customer stands at the till is not a
+	reason to turn the customer away: the bill goes through, uncredited.
+	"""
+	if not name:
+		return None
+	from a3_tex.a3_tex_retail.doctype.tex_sales_session.tex_sales_session import BILLED, CANCELLED
+
+	row = frappe.db.get_value(
+		"Tex Sales Session", name,
+		["name", "branch", "status", "token", "sales_person", "sales_invoice", "salesperson_name"],
+		as_dict=True)
+	if not row:
+		return None
+	if row.branch != branch:
+		frappe.throw(_("That floor customer is being served at another shop."),
+		             frappe.PermissionError)
+	if row.status == BILLED:
+		frappe.throw(_("#{0} was already billed on {1}. Clear the bill and start again.").format(
+			row.token, row.sales_invoice), title=_("Already billed"))
+	if row.status == CANCELLED:
+		frappe.throw(_("#{0} was closed on the floor without a sale. Ask {1} to reopen it, "
+		               "or clear the bill and ring it up yourself.").format(
+			row.token, row.salesperson_name or _("the salesperson")), title=_("Not open"))
+	return row
+
+
+# ---------------------------------------------------------------------------
 # Building the invoice
 # ---------------------------------------------------------------------------
 def _build_invoice(data: dict, employee, session, draft: bool = False):
@@ -467,7 +619,14 @@ def _build_invoice(data: dict, employee, session, draft: bool = False):
 	cost_center = profile.get("sales_cost_center") or profile.get("cost_center") \
 		or counter.cost_center
 
-	sales_person = _sales_person(employee.name)
+	# A basket built on the floor is the floor salesperson's sale — that is who
+	# chose it with the customer, and whose incentive it counts towards. The
+	# cashier who took the money is on the bill already as `tex_cashier`.
+	floor = _floor_for_bill(data.get("sales_session"), employee.branch)
+	if invoice.meta.has_field("tex_sales_session"):
+		invoice.tex_sales_session = floor.name if floor else None
+
+	sales_person = (floor and floor.sales_person) or _sales_person(employee.name)
 	if sales_person:
 		invoice.append("sales_team",
 		               {"sales_person": sales_person, "allocated_percentage": 100})
@@ -760,10 +919,12 @@ def _item_for_counter(item_code: str, branch: str) -> dict | None:
 		return None
 
 	if item.has_variants:
-		# A style is not sellable; its sizes are. Hand the grid back instead.
-		from a3_tex.api.catalogue import variant_grid
+		# A style is not sellable; its sizes are. Hand the grid back instead —
+		# counted at the shop asked about, which on the floor app is the one
+		# chosen at sign-in rather than the employee's home.
+		from a3_tex.api.catalogue import build_grid
 
-		return {"kind": "style", "template": item_code, "grid": variant_grid(item_code)}
+		return {"kind": "style", "template": item_code, "grid": build_grid(item_code, branch)}
 
 	warehouses = _warehouses(branch)
 	item["available"] = _held_by_item([item_code], warehouses).get(item_code, 0)
@@ -776,17 +937,23 @@ def _item_for_counter(item_code: str, branch: str) -> dict | None:
 
 
 def _batches(item_code: str, warehouses: list[str]) -> list[dict]:
-	"""Which dye lots are actually on the shelf, and how much of each."""
+	"""Which dye lots are actually on the shelf, and how much of each.
+
+	Asked of ERPNext's own `get_batch_qty`, never read off the stock ledger. In
+	v15 a lot travels in a Serial and Batch Bundle and `Stock Ledger Entry.batch_no`
+	is left blank for every receipt made that way — a ledger read found no lots
+	at all, so the counter and the floor were never offered one.
+	"""
 	if not warehouses:
 		return []
-	return frappe.db.sql("""
-		select sle.batch_no, sum(sle.actual_qty) as available
-		from `tabStock Ledger Entry` sle
-		where sle.item_code = %(item)s and sle.warehouse in %(warehouses)s
-		  and sle.is_cancelled = 0 and ifnull(sle.batch_no, '') != ''
-		group by sle.batch_no having available > 0
-		order by sle.batch_no
-	""", {"item": item_code, "warehouses": warehouses}, as_dict=True)
+	from erpnext.stock.doctype.batch.batch import get_batch_qty
+
+	held = {}
+	for warehouse in warehouses:
+		for row in get_batch_qty(item_code=item_code, warehouse=warehouse) or []:
+			if row.get("batch_no"):
+				held[row["batch_no"]] = held.get(row["batch_no"], 0) + flt(row.get("qty"))
+	return [{"batch_no": batch, "available": qty} for batch, qty in sorted(held.items()) if qty > 0]
 
 
 def _sales_person(employee: str) -> str | None:

@@ -14,6 +14,10 @@ counter can actually read.
   variance and a Journal Entry for the difference.
 - **A POS that knows cloth.** Size × colour grids, metres to two decimals,
   multi-tender, hold and recall, thermal receipts.
+- **A floor app for salespeople's tablets** (`/texmobile`). Take the customer's
+  name and mobile, scan hang tags with the camera or pick from stock, and send
+  the basket to the counter — where the cashier calls it up from the **Floor**
+  list (or scans its QR) and bills it, credited to the salesperson.
 - **Returns and exchanges** built on ERPNext's own return documents — cash, card
   reversal, credit note, or a straight swap.
 - **Buying** the full way round: order, receipt, bill — or the short way, by a
@@ -52,8 +56,27 @@ The shop is at **`/tex`**. Sign in at `/tex/login`.
 bench --site tex.local execute a3_tex.demo.install.run
 ```
 
-Seeds a shop with two counters, four staff, a textile catalogue with real size
-runs, a day of trade and a till closed twenty rupees short.
+Seeds a shop with two counters, five staff, a textile catalogue with real size
+runs, a day of trade and a till closed twenty rupees short — then a morning on
+the shop floor: eight customers on the salespeople's tablets, one in every state
+(on the floor, sent to the counter, at a till, billed, didn't buy), and the
+cashier's till left open so the counter's **Floor** list can be tried at once.
+
+On a site that already has the demo shop, add just the floor:
+
+```bash
+bench --site tex.local execute a3_tex.demo.install.floor
+```
+
+| Try | Sign in | As |
+|---|---|---|
+| The tablet (`/texmobile/login`) | `anju@anjalitextiles.test` / `tex1234` | salesperson |
+| | `deepa@anjalitextiles.test` / `tex1234` | salesperson |
+| The counter (`/tex/login` → Sales → **Floor**) | `rahul@anjalitextiles.test` / `tex1234` | cashier |
+| Either, seeing the whole floor | `meera@anjalitextiles.test` / `tex1234` | manager |
+
+The tablet's camera needs the site on **https** (or opened on the server as
+`localhost`); on plain http it reads a photo of the tag instead.
 
 ```bash
 bench --site tex.local execute a3_tex.demo.install.add_second_shop

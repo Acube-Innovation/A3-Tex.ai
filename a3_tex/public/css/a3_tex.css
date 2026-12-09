@@ -1276,3 +1276,53 @@ select.pg-in { cursor: pointer; }
 }
 .combo-new:hover { background: var(--brand); color: #fff; }
 .combo-new .ico { width: 15px; height: 15px; }
+
+/* ------------------------------------------------- customers from the floor */
+/* The POS's list of baskets built on the floor tablets. A row is a customer,
+   so it reads like the cart's own party band: who, then what, then the money.
+   Walking to the till comes first and wears the shop's orange edge. */
+.floor-tools { display: flex; gap: 8px; margin-bottom: 12px; }
+.floor-tools input { flex: 1; }
+.floor-list { display: grid; gap: 8px; }
+.floor-row {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr) auto auto;
+	align-items: center;
+	gap: 12px;
+	padding: 11px 13px;
+	border: 1px solid var(--line);
+	border-radius: var(--radius);
+	background: var(--paper);
+}
+.floor-row.is-sent { box-shadow: inset 4px 0 0 var(--accent); }
+.floor-row.is-counter { background: var(--ground); }
+.floor-row .tok {
+	display: inline-grid;
+	place-items: center;
+	min-width: 46px;
+	padding: 5px 8px;
+	border-radius: 8px;
+	background: var(--ink);
+	color: #fff;
+	font-weight: 800;
+	font-size: 15px;
+	font-variant-numeric: tabular-nums;
+}
+.floor-row .nm { font-weight: 700; }
+.floor-row .sub { font-size: 12px; color: var(--ink-3); }
+.floor-row .amt { font-weight: 800; font-variant-numeric: tabular-nums; text-align: right; }
+.floor-row .amt small { display: block; font-weight: 600; font-size: 11px; color: var(--ink-4); }
+.floor-row .floor-st { margin-top: 3px; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.chip.st-open { background: var(--brand-soft); color: var(--brand-dark); }
+.chip.st-sent { background: var(--accent); color: #3d2000; }
+.chip.st-counter { background: var(--brand); color: #fff; }
+#floor .ico { width: 15px; height: 15px; }
+#floor .chip.chip-accent { animation: floor-pulse 2.4s ease-in-out infinite; }
+@keyframes floor-pulse { 50% { box-shadow: 0 0 0 4px var(--accent-soft); } }
+
+/* Under the customer on the bill: whose floor basket this is. */
+.party-floor { margin-top: 8px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+	font-size: 12px; color: rgba(255, 255, 255, .92); }
+.party-floor .chip { background: rgba(255, 255, 255, .2); color: #fff; }
+.party-band:not(.is-named) .party-floor { color: var(--ink-3); }
+.party-band:not(.is-named) .party-floor .chip { background: var(--accent-soft); color: var(--accent-ink); }

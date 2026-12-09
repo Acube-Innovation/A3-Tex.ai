@@ -1,0 +1,21 @@
+{#- The right-hand end of every floor page's bar: where you are, who you are,
+    and the way out. On a shared tablet "Switch" matters more than "Sign out". -#}
+<div class="tm-bar-right">
+	{% if me.branch %}
+	<a class="tm-shop-chip" href="/texmobile/branch"
+	   title="{{ _('Change shop') if me.shop_count > 1 else _('Your shop') }}">
+		{% set icon = "store" %}{% include "a3_tex/www/tex/_icons.html" %}
+		<span>{{ me.branch }}</span>
+	</a>
+	{% endif %}
+	<span class="tm-net" id="tm-net" title="{{ _('Online') }}"><span class="dot"></span></span>
+	<div class="who">
+		<div class="name">{{ me.employee_name }}</div>
+		<div class="role">{{ me.designation or _("Salesperson") }}</div>
+	</div>
+	<div class="avatar">{{ initials }}</div>
+	<a class="tm-icon-btn" href="/texmobile/logout" title="{{ _('Switch salesperson') }}"
+	   aria-label="{{ _('Sign out and hand the tablet over') }}">
+		{% set icon = "logout" %}{% include "a3_tex/www/tex/_icons.html" %}
+	</a>
+</div>

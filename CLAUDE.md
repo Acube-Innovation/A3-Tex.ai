@@ -13,12 +13,13 @@ the ledgers; this is the shop's way of working with them.
 | india_compliance | GSTIN and GST category on parties, GST accounts and tax templates, HSN codes, place of supply, the GSTR reports |
 
 A3-Tex owns the counter session's close, the textile catalogue's own masters,
-the purchase-return record, and the screens.
+the purchase-return record, the floor's sales session, and the screens.
 
 ## The rules
 
-1. **A `www/tex/` page is a shell.** Guard, context, render — no queries, no
-   business logic. Every one is ~10 lines; copy `www/tex/dashboard.py`.
+1. **A `www/tex/` or `www/texmobile/` page is a shell.** Guard, context, render
+   — no queries, no business logic. Every one is ~10 lines; copy
+   `www/tex/dashboard.py` (or `www/texmobile/home.py` for the floor).
 2. **The browser only calls `api/*`.** Every whitelisted endpoint opens with
    `_me()`, `require_permission` or `require_role`. `setup/audit.py` reads the
    source at test time and fails the build otherwise.
@@ -37,7 +38,7 @@ the purchase-return record, and the screens.
    the till. Refund by UPI or ask your manager." — never a field name, a rule
    number or an exception class.
 
-## Two rules this app adds
+## Three rules this app adds
 
 7. **A counter is never named by the browser.** The till is derived server-side
    from the one open `POS Opening Entry` for the signed-in user. Only
@@ -45,6 +46,9 @@ the purchase-return record, and the screens.
    profile's own user list first.
 8. **Every expected figure at day-close is recomputed from the ledger.** The
    browser supplies the counted cash and the denominations. Nothing else.
+9. **The floor's shop is chosen once.** `/texmobile` asks which shop after
+   sign-in; only `choose_branch` takes a branch, it checks it against the
+   account, and every floor endpoint reads it back through `_floor()`.
 
 ## Working here
 
@@ -62,7 +66,7 @@ the purchase-return record, and the screens.
 ## Layout
 
 ```
-a3_tex_retail/      Tex Held Bill · Tex Return Reason · selling reports
+a3_tex_retail/      Tex Held Bill · Tex Return Reason · Tex Sales Session (+ item) · selling reports
 a3_tex_counter/     Tex Counter Closing (+ detail) · Tex Cash Denomination · cash reports
 a3_tex_purchase/    Tex Purchase Return (+ item) · buying reports
 a3_tex_catalogue/   Tex Fabric Type · Tex Season · Tex Size Chart (+ rows)
@@ -70,12 +74,13 @@ a3_tex_inventory/   stock reports
 a3_tex_operations/  Tex Branch Profile · A3 Tex Settings
 a3_tex_dashboard/   cards, charts, the A3 Tex workspace
 www/tex/            the shop app (/tex/*) — shells only
+www/texmobile/      the floor app for salespeople's tablets (/texmobile/*) — shells only
 api/                whitelisted endpoints, one module per screen
 setup/              installers, re-run on every migrate
 utils/              branch · permissions · naming · barcode
 overrides/          hooks on ERPNext doctypes
 templates/          print formats
-public/css | js/    a3_tex.css — this app's own kit
+public/css | js/    a3_tex.css — this app's own kit; texmobile.css + texmobile*.js for the floor
 reporting.py        the {conditions} engine every report is built on
 patches/ demo/ tests/
 ```

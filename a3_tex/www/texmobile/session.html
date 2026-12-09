@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+	<meta name="csrf-token" content="{{ csrf_token }}">
+	<meta name="a3-login" content="/texmobile/login">
+	<meta name="robots" content="noindex">
+	{% include "a3_tex/www/texmobile/_pwa.html" %}
+	<title>{{ _("Customer") }} · {{ me.branch }} · {{ app_name }}</title>
+	<link rel="stylesheet" href="/assets/a3_tex/css/a3_tex.css?v={{ asset_v }}">
+	<link rel="stylesheet" href="/assets/a3_tex/css/texmobile.css?v={{ asset_v }}">
+	<script src="/assets/a3_tex/js/a3_tex.js?v={{ asset_v }}" defer></script>
+	<script src="/assets/a3_tex/js/a3_kit.js?v={{ asset_v }}" defer></script>
+	<script src="/assets/a3_tex/js/texmobile.js?v={{ asset_v }}" defer></script>
+	<script src="/assets/a3_tex/js/texmobile_session.js?v={{ asset_v }}" defer></script>
+</head>
+<body class="tm-body tm-session-body" data-session="{{ session_name }}">
+<div class="tm-app">
+	<header class="tm-bar">
+		<a class="tm-icon-btn tm-back" href="/texmobile/home" aria-label="{{ _('Back to customers') }}">
+			{% set icon = "back" %}{% include "a3_tex/www/tex/_icons.html" %}</a>
+		<div class="tm-bar-title" id="title">
+			<h1>{{ _("Loading…") }}</h1>
+			<p>&nbsp;</p>
+		</div>
+		<div class="tm-bar-actions" id="actions"></div>
+		{% include "a3_tex/www/texmobile/_bar.html" %}
+	</header>
+
+	<div class="tm-banner" id="banner" hidden></div>
+
+	<main class="tm-split" id="split" data-pane="basket">
+		<section class="tm-basket" id="basket">
+			<div class="party-band" id="customer"></div>
+			<div class="tm-lines" id="lines"><div class="loading">{{ _("Loading…") }}</div></div>
+			<div class="tm-basket-foot" id="foot"></div>
+		</section>
+
+		<section class="tm-add" id="add">
+			<div class="tm-seg tm-seg-lg" id="modes" role="tablist">
+				<button type="button" data-mode="scan" class="is-on">
+					{% set icon = "barcode" %}{% include "a3_tex/www/tex/_icons.html" %}{{ _("Scan tags") }}</button>
+				<button type="button" data-mode="stock">
+					{% set icon = "tiles" %}{% include "a3_tex/www/tex/_icons.html" %}{{ _("Pick from stock") }}</button>
+			</div>
+
+			<div class="tm-mode" id="mode-scan">
+				<div class="tm-scanner" id="scanner"></div>
+				<form class="tm-manual" id="manual" autocomplete="off">
+					<input type="search" id="manual-code" enterkeyhint="go"
+					       placeholder="{{ _('Or type a tag, item or style code') }}">
+					<button class="btn btn-accent" type="submit">{{ _("Add") }}</button>
+				</form>
+				<div class="tm-recent" id="recent"></div>
+			</div>
+
+			<div class="tm-mode" id="mode-stock" hidden>
+				<div class="tm-stock-tools">
+					<input type="search" id="stock-q" placeholder="{{ _('Search name, style, colour, brand…') }}"
+					       autocomplete="off" enterkeyhint="search">
+					<label class="tm-toggle"><input type="checkbox" id="stock-in" checked>
+						<span>{{ _("In stock only") }}</span></label>
+				</div>
+				<div class="tm-chips" id="kinds"></div>
+				<div class="tiles tm-tiles" id="stock-tiles"><div class="loading">{{ _("Loading…") }}</div></div>
+			</div>
+		</section>
+	</main>
+
+	<nav class="tm-tabbar" id="tabbar">
+		<button type="button" data-pane="basket" class="is-on">
+			{% set icon = "bag" %}{% include "a3_tex/www/tex/_icons.html" %}
+			<span>{{ _("Basket") }}</span> <span class="chip" id="tab-count">0</span></button>
+		<button type="button" data-pane="scan">
+			{% set icon = "barcode" %}{% include "a3_tex/www/tex/_icons.html" %}<span>{{ _("Scan") }}</span></button>
+		<button type="button" data-pane="stock">
+			{% set icon = "tiles" %}{% include "a3_tex/www/tex/_icons.html" %}<span>{{ _("Stock") }}</span></button>
+	</nav>
+
+	{% include "a3_tex/www/texmobile/_glyphs.html" %}
+</div>
+</body>
+</html>

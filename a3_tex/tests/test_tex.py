@@ -159,13 +159,19 @@ class TestGuards(FrappeTestCase):
 class TestPages(FrappeTestCase):
 	"""The shop pages are standalone documents, not desk pages."""
 
+	# The counter's app and the floor's tablet app live under the same rules.
+	PAGE_FOLDERS = ("tex", "texmobile")
+
 	def _pages(self) -> list[str]:
-		folder = frappe.get_app_path(APP, "www", "tex")
-		return [
-			os.path.join(folder, name)
-			for name in sorted(os.listdir(folder))
-			if name.endswith(".html") and not name.startswith("_")
-		]
+		pages = []
+		for folder_name in self.PAGE_FOLDERS:
+			folder = frappe.get_app_path(APP, "www", folder_name)
+			pages.extend(
+				os.path.join(folder, name)
+				for name in sorted(os.listdir(folder))
+				if name.endswith(".html") and not name.startswith("_")
+			)
+		return pages
 
 	def test_pages_are_standalone_documents(self):
 		for path in self._pages():
@@ -197,16 +203,17 @@ class TestPages(FrappeTestCase):
 
 	def test_page_modules_are_shells(self):
 		"""Rule 1: guard, context, render. A query here is a query nobody caches."""
-		folder = frappe.get_app_path(APP, "www", "tex")
 		forbidden = re.compile(r"frappe\.(db\.sql|get_all|get_list)\b")
 
-		for name in sorted(os.listdir(folder)):
-			if not name.endswith(".py") or name == "__init__.py":
-				continue
-			source = _read(os.path.join(folder, name))
-			with self.subTest(page=name):
-				self.assertIsNone(forbidden.search(source),
-				                  f"{name} queries in a page shell; move it to api/")
+		for folder_name in self.PAGE_FOLDERS:
+			folder = frappe.get_app_path(APP, "www", folder_name)
+			for name in sorted(os.listdir(folder)):
+				if not name.endswith(".py") or name == "__init__.py":
+					continue
+				source = _read(os.path.join(folder, name))
+				with self.subTest(page=f"{folder_name}/{name}"):
+					self.assertIsNone(forbidden.search(source),
+					                  f"{name} queries in a page shell; move it to api/")
 
 	def test_every_link_in_the_menu_goes_somewhere(self):
 		"""A menu that lists a page nobody built is worse than a shorter menu.
@@ -245,6 +252,28 @@ class TestPages(FrappeTestCase):
 
 		missing = sorted(page for page in pointed if page not in built)
 		self.assertEqual(missing, [], f"code links to pages that do not exist: {missing}")
+
+	def test_every_floor_page_the_code_points_at_exists(self):
+		"""The tablet's links, in its templates, scripts and API, all land somewhere."""
+		root = frappe.get_app_path(APP)
+		folder = os.path.join(root, "www", "texmobile")
+		built = {name[:-3] for name in os.listdir(folder)
+		         if name.endswith(".py") and name != "__init__.py"}
+		built |= {name for name in os.listdir(folder) if name.endswith((".js", ".json"))}
+
+		pointed = set()
+		sources = [os.path.join(folder, n) for n in os.listdir(folder) if n.endswith((".html", ".py"))]
+		scripts = os.path.join(root, "public", "js")
+		sources += [os.path.join(scripts, n) for n in os.listdir(scripts)
+		            if n.startswith("texmobile") and n.endswith(".js")]
+		sources.append(os.path.join(root, "api", "floor.py"))
+		for path in sources:
+			# A quoted address only: an include path ("a3_tex/www/texmobile/_bar.html")
+			# and a sentence that mentions a page are not links.
+			pointed.update(re.findall(r"""["']/texmobile/([a-z_-]+(?:\.json|\.js)?)""", _read(path)))
+
+		missing = sorted(page for page in pointed if page not in built)
+		self.assertEqual(missing, [], f"the floor app links to pages that do not exist: {missing}")
 
 	def test_asset_version_changes_with_the_files(self):
 		from a3_tex.www.tex import asset_version

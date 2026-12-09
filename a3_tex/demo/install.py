@@ -31,6 +31,9 @@ STAFF = [
 	("rahul@anjalitextiles.test", "Rahul Menon", "Tex Cashier"),
 	("anju@anjalitextiles.test", "Anju Thomas", "Tex Salesperson"),
 	("sabu@anjalitextiles.test", "Sabu Varghese", "Tex Purchase Officer"),
+	# A second pair of hands on the floor, so the tablet's leaderboard and its
+	# "whole shop" list have more than one name in them.
+	("deepa@anjalitextiles.test", "Deepa Krishnan", "Tex Salesperson"),
 ]
 
 # (code, name, group, hsn, mrp, cost, sizes, colours)
@@ -195,9 +198,11 @@ def run(with_shift: bool = True):
 
 	if with_shift:
 		_a_days_trade(counters[0], staff)
+		floor()
 
 	frappe.db.commit()
-	print("\n  Sign in at /tex/login as rahul@anjalitextiles.test / tex1234\n")
+	print("\n  Sign in at /tex/login as rahul@anjalitextiles.test / tex1234")
+	print("  Tablets at /texmobile/login as anju@anjalitextiles.test / tex1234\n")
 	return {"company": company, "branch": BRANCH, "profile": profile}
 
 
@@ -770,6 +775,160 @@ def _bill(session: str, counter: str, lines, tenders, customer: str,
 	doc.insert(ignore_permissions=True)
 	doc.submit()
 	return doc.name
+
+
+# ---------------------------------------------------------------------------
+# The floor: customers being served on the tablets
+# ---------------------------------------------------------------------------
+# A morning on the shop floor, in every state a floor session can be in, so the
+# tablet's lists and the counter's Floor popup both have something to show.
+#
+# (customer, mobile, salesperson, basket, what happened, note)
+#   basket: (style or item, size, colour, qty) — size and colour None for flat items
+#   what happened: "open", "sent", "at counter", "billed", or ("lost", reason)
+FLOOR = [
+	("Lakshmi Pillai", "9847012345", "anju@anjalitextiles.test",
+	 [("KRT-2201", "M", "Maroon", 1), ("FAB-COT-60", None, None, 2.25)],
+	 "billed", "Looking for: Kurta\nLining for the kurta"),
+	("Arun Kumar", "9895011223", "anju@anjalitextiles.test",
+	 [("SHT-4410", "L", "White", 2), ("FAB-SUI-58", None, None, 3.25)],
+	 "sent", "Looking for: Shirt, Suiting\nSuit to be stitched outside"),
+	("Divya Pillai", "9539077889", "deepa@anjalitextiles.test",
+	 [("TSH-1180", "M", "Black", 2), ("TWL-BTH-02", None, None, 2)],
+	 "sent", "Looking for: Kids"),
+	("Ramesh Nair", "9961022334", "anju@anjalitextiles.test",
+	 [("BED-DBL-01", None, None, 1), ("TWL-BTH-02", None, None, 4)],
+	 "at counter", "Looking for: Home linen"),
+	("Sneha Menon", "9744055667", "meera@anjalitextiles.test",
+	 [("FAB-SLK-44", None, None, 5.5), ("SAR-7702", None, "Maroon", 1)],
+	 "open", "Looking for: Bridal\nWants a matching blouse piece"),
+	("Fathima Rasheed", "9744055512", "deepa@anjalitextiles.test",
+	 [("KRT-2201", "L", "Navy Blue", 2)],
+	 "open", "Looking for: Kurta, Saree\nWedding next week"),
+	("Joseph Mathew", "9895067890", "anju@anjalitextiles.test",
+	 [("TSH-1180", "L", "Black", 1)],
+	 ("lost", "Size not available"), "Wanted 3XL in navy"),
+	("Priyanka Das", "9447001122", "deepa@anjalitextiles.test",
+	 [("SAR-7702", None, "Maroon", 1)],
+	 ("lost", "Price"), "Will compare and come back"),
+]
+
+
+def floor() -> dict:
+	"""Put a morning's customers on the floor tablets — and one through the till.
+
+	    bench --site <site> execute a3_tex.demo.install.floor
+
+	Built through the same endpoints the tablet and the counter call, as the
+	people who would call them: a salesperson starts and fills each basket, the
+	cashier takes one to the till and bills it, and picks up another. A till is
+	opened for the cashier if none is, so the counter's Floor list can be tried
+	straight away. Safe to re-run: a shop that already has floor customers today
+	is left as it is.
+	"""
+	from a3_tex.api import floor as tablet
+	from a3_tex.api.pos import take_floor_session
+
+	if frappe.db.count("Tex Sales Session", {"branch": BRANCH, "opened_at": [">=", nowdate()]}):
+		print("  floor     : customers already on the floor today — leaving them be")
+		return {}
+
+	staff = _staff()
+	cashier = next(p for p in staff if p["role"] == "Tex Cashier")["user"]
+	original = frappe.session.user
+	made = {}
+	till = None
+	try:
+		for customer, mobile, seller, basket, outcome, note in FLOOR:
+			_as(seller)
+			tablet.choose_branch(BRANCH)
+			started = tablet.start({"customer_name": customer, "mobile_no": mobile, "notes": note})
+			if "session" not in started:
+				continue
+			name = started["session"]["name"]
+			tablet.add(name, [_floor_line(*line) for line in basket])
+
+			if outcome in ("sent", "at counter", "billed"):
+				tablet.send_to_counter(name)
+			elif isinstance(outcome, tuple):
+				tablet.cancel(name, reason=outcome[1], note=note.split("\n")[-1])
+			made[name] = outcome
+
+		_as(cashier)
+		till = _open_till_for_the_floor()
+		if till:
+			for name, outcome in made.items():
+				if outcome == "at counter":
+					take_floor_session(name)
+				elif outcome == "billed":
+					_bill_from_the_floor(name)
+	finally:
+		_as(original)
+
+	frappe.db.commit()
+	counts = {}
+	for status in frappe.get_all("Tex Sales Session", filters={"name": ["in", list(made) or [""]]},
+	                             pluck="status"):
+		counts[status] = counts.get(status, 0) + 1
+	print(f"  floor     : {len(made)} customers on the tablets — "
+	      + ", ".join(f"{n} {status.lower()}" for status, n in sorted(counts.items()))
+	      + (f"; till {till} open for the counter" if till else ""))
+	return {"sessions": list(made), "till": till}
+
+
+def _as(user: str):
+	"""Act as somebody else — and forget whom `_me()` remembered last."""
+	frappe.set_user(user)
+	if hasattr(frappe.local, "a3_tex_employee"):
+		del frappe.local.a3_tex_employee
+
+
+def _floor_line(code: str, size: str | None, colour: str | None, qty: float) -> dict:
+	"""One line as the tablet would send it: a real SKU, and a dye lot for cloth."""
+	from a3_tex.api.catalogue import _warehouses
+	from a3_tex.api.pos import _batches
+
+	item_code = _a_variant(code, size, colour) if (size or colour) else code
+	line = {"item_code": item_code, "qty": qty, "source": "Stock"}
+	if frappe.db.get_value("Item", item_code, "has_batch_no"):
+		lots = _batches(item_code, _warehouses(BRANCH))
+		if lots:
+			line["batch_no"] = lots[0]["batch_no"]
+	return line
+
+
+def _open_till_for_the_floor() -> str | None:
+	"""The signed-in cashier's open till, opening one with a float if there is none."""
+	from a3_tex.api.counter import _session, open_session
+
+	session = _session(required=False)
+	if session:
+		return session.pos_profile
+	try:
+		open_session(COUNTERS[0][0], {"Cash": 2000})
+	except frappe.ValidationError as error:
+		print(f"  floor     : could not open a till for the counter ({error})")
+		return None
+	return COUNTERS[0][0]
+
+
+def _bill_from_the_floor(name: str) -> str:
+	"""Exactly what the counter does: take the basket, draft it, take the money."""
+	from a3_tex.api.pos import checkout, save_draft, take_floor_session
+
+	cart = take_floor_session(name)
+	items = []
+	for row in cart["items"]:
+		line = {"item_code": row["item_code"], "qty": row["qty"], "rate": row["rate"], "uom": row["uom"]}
+		if row.get("batch_no"):
+			line["batch_no"] = row["batch_no"]
+		items.append(line)
+
+	payload = {"customer": cart["customer"], "sales_session": name, "items": items}
+	draft = save_draft(payload)
+	paid = checkout({**payload, "invoice": draft["invoice"],
+	                 "tenders": [{"mode": "Cash", "amount": draft["rounded_total"]}]})
+	return paid["invoice"]
 
 
 # ---------------------------------------------------------------------------

@@ -8,22 +8,23 @@ ledgers; this is the shop's way of working with them.
 ```
 a3_tex_catalogue/   Tex Fabric Type · Tex Season · Tex Size Chart (+ rows)
 a3_tex_counter/     Tex Counter Closing (+ detail) · Tex Cash Denomination
-a3_tex_retail/      Tex Held Bill · Tex Return Reason
+a3_tex_retail/      Tex Held Bill · Tex Return Reason · Tex Sales Session (+ item)
 a3_tex_purchase/    Tex Purchase Return (+ item)
 a3_tex_inventory/   stock reports
 a3_tex_operations/  Tex Branch Profile · A3 Tex Settings
 a3_tex_dashboard/   number cards, charts, the one desk workspace
 
 www/tex/            the shop app (/tex/*) — shells only
-api/                whitelisted endpoints, one module per screen
+www/texmobile/      the floor app for salespeople's tablets (/texmobile/*) — shells only
+api/                whitelisted endpoints, one module per screen (the floor's is floor.py)
 setup/              installers, re-run on every migrate
 utils/              branch · permissions · naming · barcode
 overrides/          hooks on ERPNext doctypes
 templates/          print formats
-public/css | js/    a3_tex.css — this app's own kit, no shared assets
+public/css | js/    a3_tex.css — this app's own kit, no shared assets; texmobile.css on top
 ```
 
-Thirteen doctypes of our own. Everything else — Item, Customer, Supplier, Sales
+Fifteen doctypes of our own. Everything else — Item, Customer, Supplier, Sales
 Invoice, Purchase Order/Receipt/Invoice, Stock Entry, Bin, Stock Ledger Entry,
 POS Profile, POS Opening Entry, Journal Entry — is ERPNext's, used as-is.
 
@@ -168,6 +169,51 @@ the shops the reader may see.
 A report's `ref_doctype` must be a **parent** doctype: `query_report` demands the
 `report` permission on it, and a child table has no permissions, so a report
 pointed at one is refused for every real user and passes as Administrator.
+
+### The floor is a basket with a name on it
+
+`/texmobile` is a tablet app for salespeople. A customer walks in, the
+salesperson takes a name and a mobile number, and builds a **`Tex Sales
+Session`** by scanning hang tags with the camera or picking from the shop's
+stock. At the till the cashier picks the session from the **Floor** list (or
+scans its QR / Code128 code) and its lines land in the POS cart. From there it
+is the counter's ordinary path: the bill is a Sales Invoice built by
+`api/pos.py`, and a session posts nothing — not a second invoice system, the
+same reasoning as `Tex Held Bill`.
+
+- **Status** runs Open → Sent to Counter → At Counter → Billed, or Cancelled with
+  a reason. *Billed* is set only by the Sales Invoice `on_submit` hook from
+  `tex_sales_session` on the bill, so it always means there is a bill;
+  cancelling the bill puts the customer back in the counter's list.
+- **The salesperson is credited.** `_build_invoice` puts the session's Sales
+  Person on the bill's `sales_team`; the cashier stays on it as `tex_cashier`.
+- **No Customer until the till.** The session matches an existing customer by
+  mobile at the start (that is how a returning customer is recognised), but a
+  new Customer is only made when the cashier takes the basket — a browser who
+  walks out leaves no master behind.
+- **Once a cashier has it, the floor cannot change it.** Two people editing one
+  basket is how a bill ends up different from the bag.
+
+**The shop is chosen once, and never named again.** Rule 5 says nothing accepts
+a branch from the caller, but a salesperson may cover two shops. So the choice
+is made once, after sign-in, from the shops the account may work at — the
+employee's own, any `Branch` User Permission, or every shop for head office —
+and `choose_branch` checks it and keeps it in the cache against the login's
+`sid`. Every floor endpoint goes through `_floor()`, which reads it back (and
+re-checks it). It is the same bargain `open_session` strikes for a till. The
+audit knows `_floor` and `_floor_session` as guards.
+
+**Scanning** uses the browser's `BarcodeDetector` where it exists (Chrome on
+Android) and the vendored ZXing build (`public/js/vendor/zxing.min.js`,
+Apache-2.0) everywhere else — iPads and desktops. The camera needs a secure
+context: https, or localhost. On plain http the tablet reads a photo of the
+tag instead. A tag is read again only after it leaves the frame, not on a
+timer, or a tag held still for five seconds goes in three times.
+
+**Dye lots come from `get_batch_qty`.** In v15 a lot travels in a Serial and
+Batch Bundle and `Stock Ledger Entry.batch_no` is blank, so a ledger read finds
+no lots at all — which is why the counter never offered one until this was
+changed.
 
 ## The setup-wizard gap
 
