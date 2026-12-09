@@ -1,0 +1,13 @@
+# Copyright (c) 2026, Acube Innovations Pvt Ltd and contributors
+# For license information, please see license.txt
+"""The floor app's address — /texmobile. Never drawn: it sends you on."""
+
+import frappe
+
+no_cache = 1
+
+
+def get_context(context):
+	from a3_tex.www.texmobile import entry
+
+	entry()

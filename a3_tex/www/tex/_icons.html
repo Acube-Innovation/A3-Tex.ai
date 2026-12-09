@@ -116,5 +116,38 @@
 	<path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="3"/>
 {%- elif icon == "close" -%}
 	<path d="M6 6l12 12M18 6 6 18"/>
+{#- The floor app's own: a tablet is driven by thumbs, so it wants more pictures. -#}
+{%- elif icon == "plus" -%}
+	<path d="M12 5v14M5 12h14"/>
+{%- elif icon == "minus" -%}
+	<path d="M5 12h14"/>
+{%- elif icon == "back" -%}
+	<path d="M15 5l-7 7 7 7"/>
+{%- elif icon == "next" -%}
+	<path d="M9 5l7 7-7 7"/>
+{%- elif icon == "send" -%}
+	<path d="M21 3 10 14"/><path d="M21 3l-7 18-4-7-7-4z"/>
+{%- elif icon == "check" -%}
+	<path d="M5 12.5l4.5 4.5L19 7.5"/>
+{%- elif icon == "flash" -%}
+	<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>
+{%- elif icon == "flip" -%}
+	<path d="M4 9a8 8 0 0 1 14-3l2 2"/><path d="M20 4v4h-4"/><path d="M20 15a8 8 0 0 1-14 3l-2-2"/><path d="M4 20v-4h4"/>
+{%- elif icon == "logout" -%}
+	<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l-5-5 5-5M5 12h11"/>
+{%- elif icon == "qr" -%}
+	<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/>
+	<rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v1M17 20h4M20 17v3"/>
+{%- elif icon == "bag" -%}
+	<path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>
+{%- elif icon == "home" -%}
+	<path d="M4 11 12 4l8 7"/><path d="M6 10v10h12V10"/><path d="M10 20v-5h4v5"/>
+{%- elif icon == "user" -%}
+	<circle cx="12" cy="8" r="3.6"/><path d="M5 20a7 7 0 0 1 14 0"/>
+{%- elif icon == "keyboard" -%}
+	<rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6 10h1M9 10h1M12 10h1M15 10h1M18 10h0M7 14h10"/>
+{%- elif icon == "store" -%}
+	<path d="M3 9l2-5h14l2 5"/><path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/>
+	<path d="M5 12v8h14v-8"/><path d="M10 20v-5h4v5"/>
 {%- endif -%}
 </svg>

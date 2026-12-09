@@ -25,6 +25,8 @@ BUYING_PRICE_LIST = "A3 Tex Test Buying"
 
 CASHIER_EMAIL = "tex-cashier@example.com"
 MANAGER_EMAIL = "tex-manager@example.com"
+SELLER_EMAIL = "tex-seller@example.com"
+SELLER_2_EMAIL = "tex-seller-2@example.com"
 
 # A style with a real size run, so the grid has something to draw.
 STYLE = "TEST-KURTA"
@@ -55,6 +57,10 @@ def setup() -> dict:
 	ensure_counter(company, warehouses["selling"], branch, name=COUNTER_2, code="C2")
 	cashier = ensure_staff(CASHIER_EMAIL, "Test Cashier", branch, "Tex Cashier")
 	manager = ensure_staff(MANAGER_EMAIL, "Test Manager", branch, "Tex Branch Manager")
+	# Two people on the floor, so "only the salesperson who served them" can be
+	# tested against somebody else who is allowed on the floor too.
+	seller = ensure_staff(SELLER_EMAIL, "Test Seller", branch, "Tex Salesperson")
+	seller_2 = ensure_staff(SELLER_2_EMAIL, "Test Seller Two", branch, "Tex Salesperson")
 	style = ensure_style()
 	fabric = ensure_fabric()
 
@@ -62,7 +68,7 @@ def setup() -> dict:
 	return {
 		"company": company, "branch": branch, "profile": profile,
 		"warehouses": warehouses, "counter": counter,
-		"cashier": cashier, "manager": manager,
+		"cashier": cashier, "manager": manager, "seller": seller, "seller_2": seller_2,
 		"style": style, "fabric": fabric,
 		"price_list": PRICE_LIST,
 	}

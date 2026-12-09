@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+	<meta name="csrf-token" content="{{ csrf_token }}">
+	<meta name="a3-login" content="/texmobile/login">
+	<meta name="robots" content="noindex">
+	{% include "a3_tex/www/texmobile/_pwa.html" %}
+	<title>{{ _("Choose your shop") }} · {{ app_name }}</title>
+	<link rel="stylesheet" href="/assets/a3_tex/css/a3_tex.css?v={{ asset_v }}">
+	<link rel="stylesheet" href="/assets/a3_tex/css/texmobile.css?v={{ asset_v }}">
+	<script src="/assets/a3_tex/js/a3_tex.js?v={{ asset_v }}" defer></script>
+	<script src="/assets/a3_tex/js/a3_kit.js?v={{ asset_v }}" defer></script>
+	<script src="/assets/a3_tex/js/texmobile.js?v={{ asset_v }}" defer></script>
+	<script src="/assets/a3_tex/js/texmobile_branch.js?v={{ asset_v }}" defer></script>
+</head>
+<body class="tm-body">
+<div class="tm-app">
+	<header class="tm-bar">
+		<div class="tm-brand">{% include "a3_tex/www/tex/_mark.html" %}</div>
+		<div class="tm-bar-title">
+			<h1>{{ _("Where are you today?") }}</h1>
+			<p>{{ _("Every customer you serve is counted at the shop you pick.") }}</p>
+		</div>
+		{% include "a3_tex/www/texmobile/_bar.html" %}
+	</header>
+
+	<main class="tm-page tm-narrow">
+		<div class="tm-hello">
+			<div class="avatar avatar-xl">{{ initials }}</div>
+			<div>
+				<h2 data-greet="{{ me.employee_name.split(' ')[0] }}">{{ _("Hello") }}, {{ me.employee_name.split(' ')[0] }}</h2>
+				<p>{{ me.designation or _("Salesperson") }} · {{ _("your shop is") }} <strong>{{ me.home }}</strong></p>
+			</div>
+		</div>
+
+		{% if shops.shops %}
+		<div class="tm-shops" id="shops">
+			{% for shop in shops.shops %}
+			<button type="button" class="tm-shop{% if shop.branch == shops.chosen %} is-on{% endif %}"
+			        data-branch="{{ shop.branch }}">
+				<span class="tm-shop-ico">{% set icon = "store" %}{% include "a3_tex/www/tex/_icons.html" %}</span>
+				<span class="tm-shop-words">
+					<span class="tm-shop-name">{{ shop.branch }}</span>
+					<span class="tm-shop-meta">{{ shop.code or "" }}{% if shop.is_home %} · {{ _("your shop") }}{% endif %}</span>
+				</span>
+				<span class="chip{% if shop.waiting %} chip-accent{% endif %}">
+					{{ shop.waiting }} {{ _("on the floor") }}</span>
+				<span class="tm-shop-go">{% set icon = "next" %}{% include "a3_tex/www/tex/_icons.html" %}</span>
+			</button>
+			{% endfor %}
+		</div>
+		<p class="tm-fine">{{ _("Covering another shop today? Your manager can add it to your account.") }}</p>
+		{% else %}
+		<div class="empty">
+			<h3>{{ _("No shop to work at") }}</h3>
+			<p>{{ _("Your account is not set up for any A3-Tex shop. Ask your manager.") }}</p>
+		</div>
+		{% endif %}
+	</main>
+</div>
+</body>
+</html>

@@ -48,7 +48,9 @@ def get_context(context):
 	return context
 
 
-def _sign_in(context):
+def _sign_in(context, destination=None):
+	"""Authenticate the posted form. `/texmobile/login` shares this, limits and all,
+	and passes where its own people should land next."""
 	username = (frappe.form_dict.get("usr") or "").strip()
 	password = frappe.form_dict.get("pwd") or ""
 	context.username = username
@@ -72,7 +74,7 @@ def _sign_in(context):
 		context.error = _("This account is locked. Ask your shop manager.")
 		return
 
-	frappe.local.flags.redirect_location = _destination()
+	frappe.local.flags.redirect_location = destination or _destination()
 	raise frappe.Redirect
 
 

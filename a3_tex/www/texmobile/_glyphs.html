@@ -1,0 +1,10 @@
+{#- Every glyph the floor's scripts draw, rendered once for `K.glyph` to clone.
+    `tex/_icons.html` stays the only place a glyph is drawn. -#}
+<template id="icons">
+	{%- for glyph in ["barcode", "camera", "trash", "pencil", "plus", "minus", "check", "close",
+	                  "send", "flash", "flip", "qr", "bag", "user", "users", "search", "tiles",
+	                  "whatsapp", "phone", "clock", "more", "refresh", "store", "next", "back",
+	                  "keyboard", "tag", "star", "list", "undo", "eye"] %}
+	<i data-ico="{{ glyph }}">{% set icon = glyph %}{% include "a3_tex/www/tex/_icons.html" %}</i>
+	{%- endfor %}
+</template>

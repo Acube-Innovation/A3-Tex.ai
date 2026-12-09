@@ -241,7 +241,14 @@ SELLING_FIELDS = {
 		_field("tex_cashier", "Cashier", "Link", COUNTER_MODULE, options="Employee",
 			insert_after="tex_pos_opening_entry", read_only=1, no_copy=1,
 			ignore_user_permissions=1),
-		_field("tex_selling_col", "", "Column Break", COUNTER_MODULE, insert_after="tex_cashier"),
+		# Which floor customer this bill was rung up for. `no_copy`, so a return
+		# made from the bill does not claim the session a second time.
+		_field("tex_sales_session", "Floor Session", "Link", RETAIL_MODULE,
+			options="Tex Sales Session", insert_after="tex_cashier", read_only=1, no_copy=1,
+			ignore_user_permissions=1,
+			description="The tablet basket this bill came from. Billing it closes the session."),
+		_field("tex_selling_col", "", "Column Break", COUNTER_MODULE,
+			insert_after="tex_sales_session"),
 		_field("tex_return_reason", "Return Reason", "Link", RETAIL_MODULE,
 			options="Tex Return Reason", insert_after="tex_selling_col",
 			depends_on="eval:doc.is_return"),

@@ -23,6 +23,12 @@
 				<p class="topbar-sub">{{ _("Scan a tag, or search by name, style or colour") }}</p>
 			</div>
 			<div class="topbar-right">
+				{#- Customers a salesperson served on a floor tablet. The chip turns the
+				    shop's orange while anybody is waiting, so it is seen from the till. -#}
+				<button class="btn btn-outline btn-sm" id="floor"
+				        title="{{ _('Customers sent from the floor tablets') }}">
+					{% set icon = "users" %}{% include "a3_tex/www/tex/_icons.html" %}{{ _("Floor") }}
+					<span class="chip" id="floor-count">0</span></button>
 				<button class="btn btn-outline btn-sm" id="recall">{{ _("Recall") }}
 					<span class="chip" id="held-count">0</span></button>
 				<button class="btn btn-outline btn-sm" id="hold">{{ _("Hold") }}</button>

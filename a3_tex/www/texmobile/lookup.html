@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+	<meta name="csrf-token" content="{{ csrf_token }}">
+	<meta name="a3-login" content="/texmobile/login">
+	<meta name="robots" content="noindex">
+	{% include "a3_tex/www/texmobile/_pwa.html" %}
+	<title>{{ _("Price check") }} · {{ me.branch }} · {{ app_name }}</title>
+	<link rel="stylesheet" href="/assets/a3_tex/css/a3_tex.css?v={{ asset_v }}">
+	<link rel="stylesheet" href="/assets/a3_tex/css/texmobile.css?v={{ asset_v }}">
+	<script src="/assets/a3_tex/js/a3_tex.js?v={{ asset_v }}" defer></script>
+	<script src="/assets/a3_tex/js/a3_kit.js?v={{ asset_v }}" defer></script>
+	<script src="/assets/a3_tex/js/texmobile.js?v={{ asset_v }}" defer></script>
+	<script src="/assets/a3_tex/js/texmobile_lookup.js?v={{ asset_v }}" defer></script>
+</head>
+<body class="tm-body" data-code="{{ code }}" data-branch="{{ me.branch }}">
+<div class="tm-app">
+	<header class="tm-bar">
+		<a class="tm-icon-btn tm-back" href="/texmobile/home" aria-label="{{ _('Back to customers') }}">
+			{% set icon = "back" %}{% include "a3_tex/www/tex/_icons.html" %}</a>
+		<div class="tm-bar-title">
+			<h1>{{ _("Price check") }}</h1>
+			<p>{{ _("Scan a tag or search — price, sizes and who has it") }}</p>
+		</div>
+		{% include "a3_tex/www/texmobile/_bar.html" %}
+	</header>
+
+	<main class="tm-page">
+		<div class="tm-lookup">
+			<section class="tm-lookup-find">
+				<form class="tm-manual tm-manual-lg" id="find" autocomplete="off">
+					<input type="search" id="q" enterkeyhint="search"
+					       placeholder="{{ _('Tag, style code or name…') }}" value="{{ code }}">
+					<button class="btn btn-accent btn-lg" type="submit">{{ _("Find") }}</button>
+				</form>
+				<div class="tm-scanner tm-scanner-sm" id="scanner"></div>
+				<div class="tiles tm-tiles" id="matches"></div>
+			</section>
+			<section class="tm-lookup-card" id="card">
+				<div class="empty">
+					<h3>{{ _("Scan a tag to see it here") }}</h3>
+					<p>{{ _("Price, the size run with what is on the shelf, and which other shop has it.") }}</p>
+				</div>
+			</section>
+		</div>
+	</main>
+
+	{% include "a3_tex/www/texmobile/_glyphs.html" %}
+</div>
+</body>
+</html>

@@ -64,6 +64,7 @@ permission_query_conditions = {
 	"Tex Counter Closing": "a3_tex.utils.permissions.tex_counter_closing_query",
 	"Tex Held Bill": "a3_tex.utils.permissions.tex_held_bill_query",
 	"Tex Purchase Return": "a3_tex.utils.permissions.tex_purchase_return_query",
+	"Tex Sales Session": "a3_tex.utils.permissions.tex_sales_session_query",
 }
 
 # ---------------------------------------------------------------------------
@@ -89,9 +90,16 @@ doc_events = {
 		# never exist un-stamped.
 		"validate": "a3_tex.api.pos.stamp_session",
 		# No till open, no bill — otherwise a sale exists that the day-close would
-		# never count.
-		"on_submit": "a3_tex.api.counter.on_invoice_submit",
-		"on_cancel": "a3_tex.api.counter.on_invoice_cancel",
+		# never count. A bill rung up for a floor customer closes their tablet
+		# session; cancelling it puts them back in the counter's list.
+		"on_submit": [
+			"a3_tex.api.counter.on_invoice_submit",
+			"a3_tex.a3_tex_retail.doctype.tex_sales_session.tex_sales_session.on_invoice_submit",
+		],
+		"on_cancel": [
+			"a3_tex.api.counter.on_invoice_cancel",
+			"a3_tex.a3_tex_retail.doctype.tex_sales_session.tex_sales_session.on_invoice_cancel",
+		],
 	},
 }
 
